@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIPS · Pipeline, predicción y BTB — simulador</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#111e30;--panel2:#16273c;--line:#294259;--ink:#ecf5ff;--muted:#a8c3dd;--blue:#77bbff;--green:#70e2b3;--orange:#ffc773;--red:#ff8796;--purple:#c7a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.38 system-ui,-apple-system,'Segoe UI',sans-serif}button,select,input{font:inherit}button{color:var(--ink);cursor:pointer;border:1px solid #4a6c87;background:#1b3551;border-radius:8px;padding:7px 11px;font-weight:700}button:disabled{opacity:.35;cursor:default}button:hover:not(:disabled){background:#305578}.primary{background:#215e94;border-color:#569de1}button.active{background:#22577e;border-color:#94cfff}code,.mono{font-family:Consolas,'Courier New',monospace}
+.app{width:100%;max-width:2000px;margin:auto;height:100dvh;min-height:580px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:8px;padding:10px 14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px}header h1{font-size:19px;margin:0;line-height:1.1;letter-spacing:-.02em}header .micro{margin:0}.micro{font-size:11px;color:var(--muted)}.head-meta{font-size:12px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.tab{padding:8px 10px;text-align:left;min-width:0;white-space:nowrap}.tab b{font-size:13px;display:block}.tab span{font-size:11px;color:#bad0e5;font-weight:450;display:block;overflow:hidden;text-overflow:ellipsis}
+.heading{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:13px}.heading h2{font-size:16px;margin:0 0 2px}.heading p{font-size:12px;margin:0;color:var(--muted)}.pill{white-space:nowrap;font-size:11px;background:#223d58;border:1px solid #496b8b;padding:4px 8px;border-radius:20px;font-weight:800;color:#cbebff}
+.work{display:grid;grid-template-columns:minmax(360px,.86fr) minmax(540px,1.14fr);min-height:0;gap:9px}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:0;padding:11px;overflow:hidden}.left{display:flex;flex-direction:column;gap:9px}.right{display:flex;flex-direction:column;gap:8px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-head b{font-size:13px}.code-list{background:#0b1726;border-radius:9px;border:1px solid #2b4962;overflow:auto;min-height:0;padding:5px;flex:0 1 auto}
+.codeline{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:6px;border-left:3px solid transparent;padding:1px 5px;min-height:22px;border-bottom:1px solid #1b3046;border-radius:3px}.codeline:last-child{border-bottom:0}.codeline .idx{font:700 11px Consolas,monospace;color:#7abfee}.codeline code{font-size:clamp(10px,.84vw,13px);white-space:pre;overflow:hidden;text-overflow:ellipsis}.codeline .stageval{font-size:10px;color:#a7cfeb;font-family:Consolas,monospace;white-space:nowrap}.codeline.on{background:#244463;border-left-color:var(--blue)}.codeline.wrong{background:#4d2637;border-left-color:var(--red)}.codeline.target{background:#174838;border-left-color:var(--green)}.code-legend{color:var(--muted);font-size:11px}
+.info-block{background:#12243a;border:1px solid #294a68;border-radius:9px;padding:9px;min-height:0}.info-head{font-size:12px;font-weight:800;margin-bottom:7px}.predictor-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}.predictor{background:#0c1a2a;border:1px solid #355475;border-radius:8px;padding:8px;min-width:0}.predictor.selected{border-color:#72bbfc;box-shadow:0 0 0 1px #416f94 inset}.predictor .ptop{display:flex;gap:5px;justify-content:space-between;align-items:center;font-weight:800;font-size:11px}.pstates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:6px 0}.pstates.one{grid-template-columns:repeat(2,minmax(0,1fr))}.pstate{background:#183148;border:1px solid #365471;border-radius:5px;text-align:center;font:700 12px Consolas,monospace;padding:5px 0}.pstate.on{background:#246091;border:1px solid #9fd6ff;color:white}.pstate.nt.on{background:#6b482b;border-color:#ffd08f}.pnote{color:var(--muted);font-size:10px}.pred-stat{font-size:11px;display:flex;justify-content:space-between;gap:5px;margin-top:3px}.pred-stat strong{color:var(--green)}.pred-stat .error{color:var(--red)}
+.btb-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btb-option{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:6px 9px;border-radius:9px;background:#10243a;border:1px solid #3c5e78;width:100%}.btb-option.selected{background:#17543f;border:2px solid #70e2b3;padding:5px 8px}.btb-option-head{font-weight:900;font-size:11px}.btb-big{font:900 19px Consolas,monospace;color:#d8f8ff}.btb-option-note{font-size:10px;color:#b8d3ea;font-weight:500}.btb-saving{border:1px solid #4f9d80;background:#184633;border-radius:7px;padding:5px 8px;margin-top:5px;display:flex;justify-content:space-between;align-items:center;gap:7px}.btb-saving strong{color:#adffd5;font-size:12px}.btb-saving span{font-size:11px;color:#cbe7d7}.btb-route{padding:5px 7px;margin-top:5px;border-radius:7px;background:#172a42;border:1px solid #3a5c77}.btb-route-h{font-size:10px;color:#b3cee3;font-weight:800}.btb-route-val{font-size:12px;color:#fff1b7;margin-top:2px;font-family:Consolas,monospace}.btb-paths{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}.btb-path{border:1px solid #684955;border-radius:6px;background:#3e2736;padding:4px 5px;display:flex;gap:6px;align-items:center;min-width:0}.btb-path b{font-size:11px;color:#ffb2b8}.btb-path span{font:10px Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btb-path.success{background:#193e35;border-color:#3c846e}.btb-path.success b{color:#97ffd0}.btb-path.chosen{outline:1px solid #a0e4ff}.compact-mem{margin-top:5px}.compact-mem .mem-card{padding:6px}.compact-mem .mem-row{padding:2px 0}.btb-hint{margin-top:5px}.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mem-card{background:#0c1a2a;border:1px solid #355475;border-radius:8px;padding:8px;min-width:0}.mem-title{font-size:11px;font-weight:800;margin-bottom:5px}.mem-row{font:12px Consolas,monospace;border-top:1px solid #2c4259;display:flex;justify-content:space-between;padding:4px 0;gap:5px}.mem-row em{font-style:normal;color:var(--green)}.mem-row.empty em{color:var(--orange)}.mem-row.hot{background:#194b3c}
+.key-values{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kv{background:#14283e;border:1px solid #335574;border-radius:6px;padding:6px}.kv span{font-size:10px;color:var(--muted);display:block}.kv b{font:700 13px Consolas,monospace;display:block;margin-top:2px}
+.left-bottom{margin-top:auto;border-top:1px solid #2a4561;padding-top:8px;color:#b9d5ed;font-size:11px}.left-bottom strong{color:var(--ink)}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.controls button{white-space:nowrap;padding:7px 10px}.controls button.minib{padding:7px 9px}.controls .spacer{flex:1}.control-label{font:700 12px Consolas,monospace;white-space:nowrap;color:var(--orange)}select{background:#1c344d;color:var(--ink);border:1px solid #4a6c87;border-radius:7px;padding:6px;font-size:12px}
+.sliderbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}.sliderbar input{width:100%;accent-color:var(--blue);margin:0;height:18px}.sliderbar span{font:12px Consolas,monospace;color:var(--muted);white-space:nowrap}
+.track{min-width:0;flex:0 0 auto;height:clamp(145px,24vh,220px);border:1px solid #3b5a73;border-radius:10px;background:#0b1726;position:relative;overflow:hidden}.stage-grid{display:grid;grid-template-columns:repeat(5,1fr);height:100%}.stage{position:relative;border-right:1px dashed #36536b;text-align:center;padding:9px 0}.stage:last-child{border-right:0}.stage b{display:block;font-size:19px}.stage small{display:block;font-size:10px;color:#99b6cf}.stage.stall{background:#8f641b25}.stage.flush{background:#a52f4b26}.stage.forward{background:#20885d25}.stage.bubble{background:#a52f4b1c}.stage:after{position:absolute;bottom:9px;left:1px;right:1px;font-size:10px;font-weight:850;color:var(--orange)}.stage.stall:after{content:'🔒 STALL'}.stage.flush:after{content:'✕ FLUSH';color:var(--red)}.stage.forward:after{content:'↶ FORWARD';color:var(--green)}.stage.bubble:after{content:'NOP';color:var(--red)}
+.token{position:absolute;z-index:2;left:calc(var(--pos,0)*20% + 5px);width:calc(20% - 10px);top:39%;height:64px;padding:5px 2px;border-radius:8px;border:2px solid #5b87a4;background:#224360;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;transition:left .38s ease,opacity .16s,transform .2s;box-shadow:0 5px 9px #0005;pointer-events:none}.token code{font-size:clamp(12px,1.2vw,16px);font-weight:850}.token small{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.token.hidden{opacity:0;visibility:hidden}.token.beq,.token.bne{background:#41345a;border-color:#c5a5fa}.token.and{background:#174f42;border-color:#5ce2aa}.token.or{background:#42305c;border-color:#bba3f4}.token.lw{background:#144d6b;border-color:#76c6f8}.token.nop{background:#562f3f;border-color:#ff889b}.token.addi,.token.add,.token.sub{background:#394353;border-color:#9aafcb}.token.flushing{background:#63283f;border-color:#ff8796;transform:scale(.95);text-decoration:line-through}.token.frozen{box-shadow:0 0 0 3px #ffc77385}.token.forwarding{box-shadow:0 0 0 3px #55e3ad80}
+.chiprow{display:flex;gap:6px;min-height:30px;align-items:stretch}.chip{flex:1;background:#142a42;border:1px solid #34516b;border-radius:7px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;min-width:0}.chip span{font-size:10px;color:#a6c1db}.chip b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip.good b{color:var(--green)}.chip.warn b{color:var(--orange)}.chip.bad b{color:var(--red)}
+.timetable{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;border-radius:8px;border:1px solid #2c475d;background:#0a192a}.tabletitle{font-size:11px;color:#bed2e5;padding:6px 9px;background:#14283d;font-weight:700;display:flex;justify-content:space-between}.tablewrap{flex:1;min-height:0;overflow:auto}.timeline{border-collapse:separate;border-spacing:2px;width:100%;font-size:11px}.timeline th{padding:4px 5px;color:#c1d7ee;white-space:nowrap;position:sticky;top:0;background:#13253b}.timeline td{min-width:29px;text-align:center;height:22px;background:#172b40;border-radius:4px;padding:2px 3px}.timeline .inst{text-align:left;font-family:Consolas,monospace;white-space:nowrap;min-width:67px;padding-left:5px}.timeline .run{background:#224a6c;color:#d7f3ff}.timeline .hold{background:#64472b;color:#ffdd9d}.timeline .drop{background:#663143;color:#ffb7c1}.timeline .bubble{background:#51323e;color:#ffd0d8}.timeline .fp{background:#1c654e;color:#b9ffe0}.timeline .activeStep{outline:2px solid var(--blue);outline-offset:-1px}
+.explain{border-left:3px solid var(--blue);border-radius:7px;background:#172e45;padding:9px 12px;min-height:54px;font-size:12px;overflow:auto;flex:0 0 auto;max-height:20vh}.explain.warn{border-left-color:var(--orange)}.explain.bad{border-left-color:var(--red)}.explain.good{border-left-color:var(--green)}
+#details{min-height:50px}.hidden-block{display:none!important}
+@media (min-width:1100px) and (max-height:790px){.app{gap:5px;padding:6px 9px}.tabs{gap:4px}.tab{padding:5px 8px}.panel{padding:8px}.codeline{padding:1px 5px;min-height:22px}.track{height:clamp(130px,22vh,170px)}.token{height:53px}.info-block{padding:6px}.pstate{padding:3px 0}.explain{padding:6px 9px}.mem-card{padding:6px}.heading{padding:5px 9px}}
+@media (max-width:1000px){.app{height:auto;min-height:100vh}.work{grid-template-columns:1fr}.left,.right{min-height:0}.tabs{grid-template-columns:repeat(3,1fr)}.code-list{max-height:240px}.track{height:190px}.timetable{max-height:220px;flex:none}.explain{max-height:none}.left-bottom{margin-top:0}}
+@media (max-width:550px){.app{padding:7px;gap:6px}.tabs{grid-template-columns:repeat(2,1fr)}.tab{padding:6px}.heading{align-items:start}.heading h2{font-size:14px}.heading .pill{display:none}.controls{flex-wrap:wrap}.controls .spacer{display:none}.control-label{width:100%}.predictor-pair{grid-template-columns:1fr}.codeline code{font-size:10px}.track{height:160px}.token{height:52px}.token small{font-size:9px}.stage b{font-size:15px}.stage small{font-size:9px}}
+@media (prefers-reduced-motion:reduce){.token{transition:none}}
+
+/* Página 96: comparación realmente simultánea, ambos pipelines visibles */
+.app.compare-active .work{display:none}
+.btb-comparison{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;min-height:0}
+.btb-controlbar{display:flex;align-items:center;gap:8px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.btb-controlbar button{white-space:nowrap;padding:6px 9px}
+.btb-controlbar input[type=range]{flex:1;min-width:70px;accent-color:var(--blue)}
+.btb-counter{font:800 13px Consolas,monospace;color:var(--orange);white-space:nowrap}
+.btb-compare-grid{display:grid;grid-template-columns:minmax(250px,.75fr) repeat(2,minmax(350px,1fr));gap:8px;min-height:0}
+.btb-comparison .panel{padding:9px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.compare-program{background:#0b1726;border:1px solid #2b4962;border-radius:8px;padding:5px;flex:none}
+.cmp-line{display:grid;grid-template-columns:27px minmax(0,1fr) 29px 29px;align-items:center;gap:3px;min-height:30px;border-bottom:1px solid #1e344c;border-left:3px solid transparent;padding:2px 3px}
+.cmp-line:last-child{border-bottom:0}.cmp-line .pc{font:700 11px Consolas,monospace;color:#7abfee}.cmp-line code{font:11px Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-line .phase{border-radius:3px;font:700 10px Consolas,monospace;text-align:center;background:#294663;padding:3px 0;color:#a3c5dc}.cmp-line .phase.hot{background:#2c678d;color:white}.cmp-line .phase.drop{background:#733549;color:#ffd2d9}.cmp-line .phase.good{background:#1c6149;color:#c6ffe4}
+.cmp-line.has-no{border-left-color:#ffb975}.cmp-line.has-yes{background:#102f38}.cmp-line.has-no.has-yes{border-left-color:#87debc}
+.compare-legend{font-size:10px;color:#b2cae1;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.compare-legend span:first-child{color:#ffcb83}.compare-legend span:last-child{color:#8af4c4}
+.compare-key{background:#15283c;border:1px solid #355574;border-radius:8px;padding:9px;font-size:12px;line-height:1.55}
+.compare-key b{color:#d9edff}.compare-key em{color:#ffb5c4;font-style:normal;font-weight:750}
+.compare-final{margin-top:auto;border:1px solid #4e9879;background:#164032;border-radius:8px;padding:8px;color:#c7fbe1;font-size:11px}
+.compare-final strong{display:block;color:#a6ffd3;font-size:17px}
+.cmp-lane-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}.cmp-lane-title h3{font-size:16px;margin:0;white-space:nowrap}
+.cmp-lane-title .badge{border-radius:20px;padding:3px 8px;font-size:10px;font-weight:850;border:1px solid #566d83;background:#1a3349;white-space:nowrap}
+#cmpYes .cmp-lane-title .badge{color:#abffdc;border-color:#397a62;background:#154032}
+.cmp-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.cmp-metric{background:#14283e;border:1px solid #335574;border-radius:6px;text-align:center;padding:6px 2px}.cmp-metric span{display:block;font-size:10px;color:#afc5dc}.cmp-metric strong{display:block;font:850 18px Consolas,monospace}.cmp-metric.alert strong{color:#ff97a3}.cmp-metric.good strong{color:#83ebbd}
+.cmp-track{height:clamp(125px,21vh,185px);flex:0 0 auto}.cmp-track .stage b{font-size:16px}.cmp-track .stage small{font-size:9px}.cmp-track .token{top:38%;height:57px}.cmp-track .token code{font-size:14px}.cmp-track .token small{font-size:9px}
+.cmp-route{background:#172b41;border:1px solid #385873;border-radius:8px;padding:8px;min-height:64px;font-size:11px;line-height:1.4}.cmp-route .route-major{font-weight:850;font-size:12px;color:#d9edff}.cmp-route .route-major.red{color:#ff9fac}.cmp-route .route-major.green{color:#a0ffd4}.cmp-route .route-minor{color:#bdd3e6;margin-top:3px}
+.cmp-timeline-wrap{min-height:0;flex:1;display:flex;flex-direction:column;background:#0b1726;border:1px solid #2a4560;border-radius:7px;overflow:hidden}
+.cmp-time-title{padding:5px 8px;background:#172c43;color:#c2d8ef;font-size:11px;font-weight:750}
+.cmp-time-inner{min-height:0;overflow:auto;flex:1}.cmp-time{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed}.cmp-time th{background:#15283e;color:#aecbe3;font-size:10px;font-weight:700}.cmp-time th:first-child{width:37px}.cmp-time td{background:#182d43;border-radius:4px;text-align:center;font:700 10px Consolas,monospace;padding:5px 2px;height:22px;overflow:hidden;white-space:nowrap}.cmp-time td.current{outline:2px solid #94c9ff;outline-offset:-2px}.cmp-time td.drop{background:#663342;color:#ffbfca}.cmp-time td.nop{background:#4c3740;color:#ffd0dc}.cmp-time td.live{background:#23506e;color:#d5f0ff}.cmp-time td.hold{background:#584327;color:#ffe2ab}
+.cmp-status{font-size:11px;color:#c5def2;padding:5px 7px;background:#142940;border-left:3px solid #5999d8;border-radius:4px;min-height:41px}.cmp-status.danger{border-left-color:#fa8d9b;background:#392438}.cmp-status.success{border-left-color:#62dba7;background:#15392f}
+.cmp-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #355b73;border-radius:9px;padding:8px 12px;background:#152b41;font-size:12px;min-height:51px}.cmp-bottom strong{color:#dcf1ff}.cmp-bottom .tip{color:#b5cfe7;white-space:nowrap}
+@media(min-width:1100px) and (max-height:790px){.btb-comparison{gap:5px}.btb-comparison .panel{padding:6px;gap:5px}.btb-controlbar{padding:4px 8px}.cmp-line{min-height:27px}.cmp-track{height:clamp(108px,17vh,138px)}.cmp-track .token{height:48px}.cmp-track .stage:after{font-size:8px;bottom:3px}.cmp-track .stage b{font-size:15px}.cmp-route{padding:6px;min-height:54px}.cmp-status{min-height:32px;padding:4px 6px}.compare-key{padding:7px}.cmp-bottom{padding:5px 9px;min-height:43px}.cmp-metric{padding:4px 2px}.cmp-metric strong{font-size:16px}}
+@media(max-width:1250px){.btb-compare-grid{grid-template-columns:minmax(215px,.68fr) repeat(2,minmax(300px,1fr))}.cmp-line code{font-size:10px}.cmp-line{grid-template-columns:25px minmax(0,1fr) 25px 25px}}
+@media(max-width:1050px){.app.compare-active{height:auto}.btb-comparison{display:block}.btb-compare-grid{grid-template-columns:1fr 1fr;grid-template-areas:'code code' 'no yes';margin-top:8px}.btb-compare-grid .cmp-code-panel{grid-area:code}.btb-compare-grid #cmpNo{grid-area:no}.btb-compare-grid #cmpYes{grid-area:yes}.cmp-timeline-wrap{min-height:155px}.cmp-bottom{margin-top:8px}.btb-controlbar{flex-wrap:wrap}.cmp-track{height:170px}}
+@media(max-width:690px){.btb-compare-grid{grid-template-columns:1fr;grid-template-areas:'code' 'no' 'yes'}.cmp-bottom{display:block}.cmp-bottom .tip{display:block;margin-top:5px;white-space:normal}}
+</style></head>
+<body><main class="app">
+<header><div><h1>Pipeline MIPS <span style="color:var(--blue)">· Branch hazards</span></h1><p class="micro">Simulador por ciclo · Código ejecutado · Predictores · Branch Target Buffer</p></div><div class="head-meta">← → avanzar &nbsp;·&nbsp; Espacio reproducir</div></header>
+<nav class="tabs" id="tabs" aria-label="Elegir ejemplo">
+<button class="tab active" data-mode="p86"><b>86 · MEM</b><span>Flush de 3</span></button>
+<button class="tab" data-mode="p88"><b>88–89 · ID</b><span>Flush de 1</span></button>
+<button class="tab" data-mode="p91"><b>91 · Stall</b><span>1 ciclo</span></button>
+<button class="tab" data-mode="p92"><b>92 · Stall</b><span>2 ciclos</span></button>
+<button class="tab" data-mode="pred"><b>94–95 · BHT</b><span>1 bit vs 2 bits</span></button>
+<button class="tab" data-mode="btb"><b>96 · BTB</b><span>Con vs. sin BTB</span></button>
+</nav>
+<div class="heading"><div><h2 id="scenarioTitle">Página 86 · Branch hazards</h2><p id="scenarioIntro"></p></div><span class="pill" id="scenarioBadge">FLUSH</span></div>
+<div class="work">
+<section class="panel left">
+<div class="section-head"><b>⌨ Código MIPS · instrucción activa resaltada</b><span class="micro" id="codeHint">IF → ID → EX → MEM → WB</span></div>
+<div class="code-list" id="code"></div>
+<div id="modeInfo" class="info-block hidden-block"></div>
+<div class="left-bottom" id="theory"></div>
+</section>
+<section class="panel right">
+<div class="controls"><button id="prev" class="minib">← Atrás</button><button id="next" class="primary">Siguiente →</button><button id="play">▶ Reproducir</button><button id="highlight" class="minib">↻ Momento clave</button><div class="spacer"></div><label id="strategyWrap" class="hidden-block">Pipeline: <select id="strategy"><option value="2">2 bits</option><option value="1">1 bit</option></select></label><label id="btbWrap" class="hidden-block">Comparación: <select id="btbSwitch"><option value="enabled">CON BTB</option><option value="disabled">SIN BTB</option></select></label><span class="control-label" id="cycleLabel">C1</span></div>
+<div class="sliderbar"><input type="range" id="range" min="1" max="9" value="1" aria-label="Ciclo del pipeline"><span id="rangeHint">C1 → C9</span></div>
+<div class="track" id="stageTrack"><div class="stage-grid"><div class="stage" data-stage="IF"><b>IF</b><small>Fetch</small></div><div class="stage" data-stage="ID"><b>ID</b><small>Decode / Branch</small></div><div class="stage" data-stage="EX"><b>EX</b><small>ALU</small></div><div class="stage" data-stage="MEM"><b>MEM</b><small>Memoria</small></div><div class="stage" data-stage="WB"><b>WB</b><small>Writeback</small></div></div><div id="tokens"></div></div>
+<div class="chiprow" id="signals"></div>
+<div class="timetable" id="details"><div class="tabletitle" id="detailTitle">Tabla temporal</div><div class="tablewrap"><table id="timeline" class="timeline"></table></div></div>
+<div class="explain" id="message" aria-live="polite"></div>
+</section></div>
+
+<!-- Comparación simultánea página 96: misma instrucción en ambos pipelines -->
+<section id="btbComparison" class="btb-comparison hidden-block" aria-label="Comparación de pipelines sin y con BTB">
+  <div class="btb-controlbar">
+    <button id="cmpReset" type="button">↺ Inicio</button><button id="cmpPrev" type="button">← Atrás</button>
+    <button id="cmpNext" type="button" class="primary">Siguiente →</button>
+    <button id="cmpPlay" type="button">▶ Reproducir</button>
+    <button id="cmpFocus" type="button">⚡ Ver diferencia (C8)</button>
+    <input id="cmpRange" type="range" min="1" max="149" value="1" aria-label="Ciclo compartido de ambos pipelines">
+    <span id="cmpCycle" class="btb-counter">C1 / 149</span>
+  </div>
+  <div class="btb-compare-grid">
+    <section class="panel cmp-code-panel" aria-label="Programa MIPS compartido">
+      <div class="section-head"><b>⌨ Mismo código MIPS</b><span class="micro">Dos ejecuciones</span></div>
+      <div class="compare-legend"><span>■ SIN BTB (col. S)</span><span>■ CON BTB (col. C)</span></div>
+      <div id="cmpProgram" class="compare-program"></div>
+      <div class="compare-key"><b>Fijate en PC=112:</b> el predictor BHT de <b>2 bits</b> puede decir <b>Taken</b> en ambos casos. <br><br><b>SIN BTB:</b> no conoce aún la dirección destino y busca <code>PC+4 = 116</code>. <br><b>CON BTB (HIT):</b> conoce <code>PC=108</code> desde IF. <br><br><em>FLUSH</em> descarta la instrucción errónea; la <em>NOP</em> ocupa su hueco en el pipeline.</div>
+      <div class="compare-final"><span>Resultado de todo el programa</span><strong id="cmpSaving">149 − 125 = 24 ciclos</strong><span id="cmpSavingPct">El BTB evita redirecciones tardías al repetir saltos tomados.</span></div>
+    </section>
+    <section class="panel" id="cmpNo" aria-label="Pipeline sin BTB">
+      <div class="cmp-lane-title"><h3>Sin BTB</h3><span class="badge">Destino recién en ID</span></div>
+      <div id="cmpNoMetrics" class="cmp-metrics"></div>
+      <div id="cmpNoTrack" class="track cmp-track"><div class="stage-grid"><div class="stage" data-stage="IF"><b>IF</b><small>Fetch</small></div><div class="stage" data-stage="ID"><b>ID</b><small>Branch</small></div><div class="stage" data-stage="EX"><b>EX</b><small>ALU</small></div><div class="stage" data-stage="MEM"><b>MEM</b><small>Mem</small></div><div class="stage" data-stage="WB"><b>WB</b><small>Writeback</small></div></div><div class="cmp-tokens"></div></div>
+      <div class="cmp-route" id="cmpNoRoute"></div><div class="cmp-timeline-wrap"><div class="cmp-time-title">Historial de ciclos · SIN BTB</div><div class="cmp-time-inner"><table class="cmp-time" id="cmpNoTime"></table></div></div><div class="cmp-status" id="cmpNoStatus"></div>
+    </section>
+    <section class="panel" id="cmpYes" aria-label="Pipeline con BTB">
+      <div class="cmp-lane-title"><h3>Con BTB</h3><span class="badge">Destino disponible en IF</span></div>
+      <div id="cmpYesMetrics" class="cmp-metrics"></div>
+      <div id="cmpYesTrack" class="track cmp-track"><div class="stage-grid"><div class="stage" data-stage="IF"><b>IF</b><small>Fetch</small></div><div class="stage" data-stage="ID"><b>ID</b><small>Branch</small></div><div class="stage" data-stage="EX"><b>EX</b><small>ALU</small></div><div class="stage" data-stage="MEM"><b>MEM</b><small>Mem</small></div><div class="stage" data-stage="WB"><b>WB</b><small>Writeback</small></div></div><div class="cmp-tokens"></div></div>
+      <div class="cmp-route" id="cmpYesRoute"></div><div class="cmp-timeline-wrap"><div class="cmp-time-title">Historial de ciclos · CON BTB</div><div class="cmp-time-inner"><table class="cmp-time" id="cmpYesTime"></table></div></div><div class="cmp-status" id="cmpYesStatus"></div>
+    </section>
+  </div>
+  <div class="cmp-bottom"><div id="cmpNarration"><strong>Inicio:</strong> ambos procesadores ejecutan el mismo programa y el BTB empieza vacío.</div><span class="tip">Rojo = flush · NOP = burbuja · Amarillo = stall</span></div>
+</section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const E=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
+const STAGES=['IF','ID','EX','MEM','WB'];const S=(...x)=>x;
+const pipeCases={
+ p86:{title:'Página 86 · Branch hazard: decisión en MEM',badge:'3 instrucciones descartadas',intro:'El beq resuelve si salta al llegar a MEM. Mientras tanto, AND, OR y ADD avanzan por el camino secuencial equivocado.',code:[['I1','40: beq $1, $3, 7'],['I2','44: and $12, $2, $5'],['I3','48: or $13, $6, $2'],['I4','52: add $14, $2, $2'],['I5','72: lw $4, 50($7)']],n:9,key:4,
+ instr:[{id:'br',label:'beq',detail:'I1 · salto',cls:'beq',seq:S('IF','ID','EX','MEM','WB')},{id:'and',label:'and',detail:'I2 · error',cls:'and',seq:S(null,'IF','ID','EX'),flush:4},{id:'or',label:'or',detail:'I3 · error',cls:'or',seq:S(null,null,'IF','ID'),flush:4},{id:'add',label:'add',detail:'I4 · error',cls:'add',seq:S(null,null,null,'IF'),flush:4},{id:'lw',label:'lw',detail:'I5 · destino',cls:'lw',seq:S(null,null,null,null,'IF','ID','EX','MEM','WB')}],
+ stages(c){return c===4?{IF:'flush',ID:'flush',EX:'flush'}:{};},
+ signal(c){if(c===4)return [['Resolución','beq en MEM','bad'],['Camino secuencial','3 erróneas','bad'],['Control','FLUSH ×3','bad']];if(c>4)return [['Próximo PC','72 (destino)',''],['Camino correcto','lw',''],['Resultado','3 descartadas','bad']];return [['Salto','Pendiente','warn'],['Próximo PC','PC+4 provisional','warn'],['Política','Sin predicción','']];},
+ desc:[
+ 'C1: se busca <strong>beq</strong> en IF. Todavía no sabemos si se tomará el salto.',
+ 'C2: <strong>beq</strong> avanza a ID, mientras <strong>and</strong> ya entra a IF.',
+ 'C3: <strong>beq</strong> está en EX. El procesador busca <strong>or</strong>; aún no conoce el resultado del salto.',
+ 'C4: <strong>¡FLUSH DE TRES INSTRUCCIONES!</strong> En MEM se confirma que <strong>beq es Taken</strong>. AND está en EX, OR en ID y ADD en IF: las tres pertenecen al camino incorrecto y se invalidan.',
+ 'C5: el PC se redirige a la dirección <strong>72</strong> y se busca <strong>lw</strong>. Las tres instrucciones equivocadas ya no pueden modificar el estado arquitectónico.',
+ 'C6: <strong>lw</strong> pasa a ID. El salto original ya llegó a WB (no escribe registros).',
+ 'C7: <strong>lw</strong> se encuentra en EX y calcula la dirección de memoria.',
+ 'C8: <strong>lw</strong> accede a memoria en MEM.',
+ 'C9: <strong>lw</strong> alcanza WB. Resolver el salto en MEM obligó a descartar tres instrucciones.'
+ ],
+ theory:'<b>Clave:</b> si el salto se decide en MEM, mientras llega allí entran tres instrucciones posteriores. Si el salto es tomado, las tres se invalidan (<b>flush</b>). La diapositiva 86 muestra un desplazamiento «28»; para un <code>beq</code> MIPS desde 40 hacia 72, el inmediato codificado es <b>7</b>, porque <code>40+4+7×4=72</code>. Aquí se utiliza ese valor para mantener consistente la dirección destino con las páginas 87–89.'
+ },
+ p88:{title:'Páginas 88–89 · Branch taken: decisión en ID',badge:'Solo 1 instrucción descartada',intro:'El comparador y el sumador del salto se adelantan a ID. En C3 se confirma el salto; en C4 ya se busca el destino 72 y aparece una burbuja.',code:[['I0','36: sub $10, $4, $8'],['I1','40: beq $1, $3, 7'],['FL','44: and $12, $2, $5'],['I2','72: lw $4, 50($7)']],n:8,key:3,
+ instr:[{id:'sub',label:'sub',detail:'I0 · anterior',cls:'sub',seq:S('IF','ID','EX','MEM','WB')},{id:'br',label:'beq',detail:'I1 · salto',cls:'beq',seq:S(null,'IF','ID','EX','MEM','WB')},{id:'and',label:'and',detail:'descartada',cls:'and',seq:S(null,null,'IF'),flush:3},{id:'bubble',label:'NOP',detail:'burbuja',cls:'nop',seq:S(null,null,null,'ID','EX','MEM','WB')},{id:'lw',label:'lw',detail:'PC=72',cls:'lw',seq:S(null,null,null,'IF','ID','EX','MEM','WB')}],
+ stages(c){return c===3?{IF:'flush'}:{};},
+ signal(c){if(c===3)return [['Comparador en ID','$1 == $3',''],['Decisión','Taken',''],['IF.Flush','1 instrucción','bad']];if(c===4)return [['PC','72',''],['Burbuja','NOP en ID','bad'],['lw','IF','']];return [['Comparación','En ID',''],['Penalización tomada','1 ciclo','warn'],['Ruta','Salto a 72','']];},
+ desc:[
+ 'C1: <strong>sub</strong> entra en IF.',
+ 'C2: <strong>sub</strong> está en ID y <strong>beq</strong> se busca en IF.',
+ 'C3 (pág. 88): <strong>beq está en ID</strong> y compara $1 con $3. El resultado es Taken. <strong>and</strong>, que estaba en IF, se invalida mediante <strong>IF.Flush</strong>.',
+ 'C4 (pág. 89): <strong>lw se busca en IF desde el PC=72</strong>. En ID hay una <strong>burbuja NOP</strong> en lugar de AND; beq ya está en EX.',
+ 'C5: la burbuja pasa a EX, <strong>lw</strong> entra a ID y beq avanza a MEM.',
+ 'C6: <strong>lw</strong> avanza a EX. El salto recorre WB y la burbuja continúa sin producir efectos.',
+ 'C7: <strong>lw</strong> llega a MEM; la NOP alcanza WB sin modificar registros.',
+ 'C8: <strong>lw</strong> alcanza WB. Al determinar el salto en ID se perdió solo un ciclo.'
+ ],
+ theory:'<b>Diferencia con la página 86:</b> al comprobar el <code>beq</code> en ID, solo la instrucción de IF está en el camino incorrecto. Esa instrucción se transforma en una <b>burbuja/NOP</b>; el PC empieza a buscar el destino en el ciclo siguiente. La figura 88 representa el <b>ciclo 3</b> y la figura 89 el <b>ciclo 4</b>.'
+ },
+ p91:{title:'Página 91 · Dependencia lw → beq con una instrucción intermedia',badge:'1 ciclo de stall',intro:'El beq compara en ID, pero necesita $1 leído por lw y $4 calculado por add. Hay que congelarlo una vez y después utilizar forwarding.',code:[['I1','lw $1, addr'],['I2','add $4, $5, $6'],['I3','beq $1, $4, target']],n:8,key:5,
+ instr:[{id:'lw',label:'lw',detail:'produce $1',cls:'lw',seq:S('IF','ID','EX','MEM','WB')},{id:'add',label:'add',detail:'produce $4',cls:'add',seq:S(null,'IF','ID','EX','MEM','WB')},{id:'br',label:'beq',detail:'usa $1 y $4',cls:'beq',seq:S(null,null,'IF','ID','ID','EX','MEM','WB'),frozen:[5],forward:[5]},{id:'nop1',label:'NOP',detail:'1 burbuja',cls:'nop',seq:S(null,null,null,null,'EX','MEM','WB')}],
+ stages(c){if(c===4)return {ID:'stall'};if(c===5)return {ID:'forward',EX:'bubble'};return {};},
+ signal(c){if(c===4)return [['PC / IF/ID','Se congelan','warn'],['beq','No puede comparar','warn'],['Burbujas','1 NOP','bad']];if(c===5)return [['beq','ID (retomado)',''],['Datos de lw/add','Forwarding ↶',''],['ID/EX','NOP','bad']];return [['Dependencia','lw → beq','warn'],['Stalls','1 ciclo','warn'],['Comparación','ID','']];},
+ desc:[
+ 'C1: <strong>lw</strong> inicia el pipeline.',
+ 'C2: <strong>lw</strong> está en ID y <strong>add</strong> entra a IF.',
+ 'C3: <strong>lw</strong> pasa a EX, <strong>add</strong> a ID y <strong>beq</strong> se busca en IF.',
+ 'C4: <strong>hazard detectado en ID</strong>. beq necesita $1 del lw en MEM y $4 del add en EX. Esos resultados todavía no están disponibles a tiempo en el comparador de ID. Se decide <strong>congelar beq un ciclo</strong>.',
+ 'C5: <strong>beq sigue en ID</strong>, pero ahora ya puede comparar mediante <strong>forwarding</strong> desde los resultados del lw (WB) y del add (MEM). Se inyectó una <strong>NOP en EX</strong> durante la espera.',
+ 'C6: <strong>beq</strong> se desplaza a EX. La NOP sigue a MEM; add avanza a WB.',
+ 'C7: <strong>beq</strong> alcanza MEM. La burbuja llega a WB sin efectos.',
+ 'C8: <strong>beq</strong> pasa a WB. El ejemplo utilizó exactamente <strong>un stall</strong>.'
+ ],
+ theory:'<b>Por qué no basta el forwarding inmediatamente:</b> el salto compara en <b>ID</b>, que necesita los operandos antes de que lleguen del <code>lw</code> y del <code>add</code>. Tras una espera, ya pueden reenviarse al comparador. La misma página también indica <b>1 stall</b> cuando la instrucción ALU inmediatamente anterior produce un registro utilizado por el <code>beq</code>.'
+ },
+ p92:{title:'Página 92 · Dependencia inmediata lw → beq',badge:'2 ciclos de stall',intro:'El beq viene inmediatamente después del lw y necesita el registro cargado. El dato aparece al terminar MEM; el salto queda en ID durante tres ciclos consecutivos.',code:[['I1','lw $1, addr'],['I2','beq $1, $0, target']],n:8,key:4,
+ instr:[{id:'lw',label:'lw',detail:'produce $1',cls:'lw',seq:S('IF','ID','EX','MEM','WB')},{id:'br',label:'beq',detail:'usa $1',cls:'beq',seq:S(null,'IF','ID','ID','ID','EX','MEM','WB'),frozen:[4,5],forward:[5]},{id:'nop1',label:'NOP 1',detail:'burbuja 1',cls:'nop',seq:S(null,null,null,'EX','MEM','WB')},{id:'nop2',label:'NOP 2',detail:'burbuja 2',cls:'nop',seq:S(null,null,null,null,'EX','MEM','WB')}],
+ stages(c){if(c===3)return {ID:'stall'};if(c===4)return {ID:'stall',EX:'bubble'};if(c===5)return {ID:'forward',EX:'bubble',MEM:'bubble'};return {};},
+ signal(c){if(c===3||c===4)return [['PC / IF/ID','Congelados','warn'],['beq','Espera en ID','warn'],['NOP inyectadas',c===3?'Primera':'Segunda','bad']];if(c===5)return [['lw','WB',''],['beq','ID / ya compara',''],['Forwarding','$1 disponible','']];return [['Dependencia','lw → beq inmediato','warn'],['Stalls','2 ciclos','warn'],['Burbujas','2 NOP','bad']];},
+ desc:[
+ 'C1: <strong>lw</strong> entra en IF.',
+ 'C2: <strong>lw</strong> avanza a ID y <strong>beq</strong> se busca en IF.',
+ 'C3: <strong>beq llega a ID</strong>, pero lw apenas está en EX: el valor de $1 todavía no se cargó. Se activa el <strong>primer stall</strong> para la transición al ciclo siguiente.',
+ 'C4: <strong>primer ciclo retenido</strong>. beq permanece en ID, lw está en MEM y aparece <strong>NOP 1 en EX</strong>. El dato de lw estará listo al finalizar MEM, no a tiempo para comparar en este ciclo. Se necesita <strong>otro stall</strong>.',
+ 'C5: <strong>segundo ciclo retenido</strong>. beq sigue en ID, lw llega a WB y puede proporcionar $1 al comparador por el camino previsto. Las dos burbujas ocupan MEM y EX.',
+ 'C6: <strong>beq</strong> finalmente avanza a EX. NOP 1 está en WB y NOP 2 en MEM.',
+ 'C7: <strong>beq</strong> alcanza MEM; NOP 2 completa WB sin efectos.',
+ 'C8: <strong>beq</strong> completa el pipeline. Se perdieron <strong>dos ciclos</strong> esperando la carga.'
+ ],
+ theory:'<b>La razón física de los 2 stalls:</b> un <code>lw</code> no produce su dato útil en EX; lo obtiene de memoria al terminar <b>MEM</b>. Como el <code>beq</code> compara en <b>ID</b>, debe conservarse en esa etapa hasta que esté disponible el operando. Las dos NOP salen una después de otra hacia EX.'
+ }
+};
+const LOOP=[
+ {pc:100,label:'inicio',text:'addi $s0, $zero, 2',op:'addi',dst:'s0',src:'zero',imm:2},
+ {pc:104,label:'outer:',text:'addi $t0, $zero, 4',op:'addi',dst:'t0',src:'zero',imm:4},
+ {pc:108,label:'inner:',text:'addi $t0, $t0, -1',op:'addi',dst:'t0',src:'t0',imm:-1},
+ {pc:112,label:'',text:'bne  $t0, $zero, inner',op:'bne',a:'t0',b:'zero',target:108},
+ {pc:116,label:'',text:'addi $s0, $s0, -1',op:'addi',dst:'s0',src:'s0',imm:-1},
+ {pc:120,label:'',text:'bne  $s0, $zero, outer',op:'bne',a:'s0',b:'zero',target:104},
+ {pc:124,label:'fin:',text:'nop',op:'nop'}
+];
+// Página 96: mismas instrucciones/estructura, con más iteraciones para observar el beneficio acumulado.
+const BTBLOOP=LOOP.map(x=>x.pc===100?{...x,text:'addi $s0, $zero, 4',imm:4}:x.pc===104?{...x,text:'addi $t0, $zero, 8',imm:8}:x);
+const LOOPMAP=Object.fromEntries(LOOP.map(x=>[x.pc,x]));
+const outcomes=['T','T','T','NT','T','T','T','NT'];
+const INITS={'112':3,'120':3};
+function bhtPrediction(state,bits){return bits===1?state==='T':state>=2;}
+function bhtUpdate(state,bits,truth){return bits===1?(truth?'T':'NT'):Math.max(0,Math.min(3,state+(truth?1:-1)));}
+function simulate(bits,btbMode,program=LOOP){
+ const programMap=Object.fromEntries(program.map(x=>[x.pc,x]));
+ const regs={zero:0,s0:0,t0:0};let bht={'112':bits===1?'T':3,'120':bits===1?'T':3};
+ let btb=btbMode==='preloaded'?{'112':108,'120':104}:{};
+ let slots=[null,null,null,null,null],nextPC=100,uid=0;
+ const frames=[],resolved=[];let innerCompleted=0;let completed=false;
+ for(let cyc=1;cyc<=500;cyc++){
+  let fetched=null,flush=false,stall=false,forward=false,branch=null;
+  if(!slots[0]&&programMap[nextPC]){
+   const def=programMap[nextPC];fetched={...def,id:`i${++uid}`,name:def.op,detail:`PC ${def.pc}`};
+   slots[0]=fetched;
+   if(def.op==='bne'){
+    fetched.predict=bhtPrediction(bht[def.pc],bits);
+    fetched.btbHit=btbMode!=='disabled'&&Object.hasOwn(btb,String(def.pc));
+    fetched.predNext=fetched.predict&&fetched.btbHit?btb[def.pc]:def.pc+4;
+    fetched.predictWas=(bits===1?bht[def.pc]:bht[def.pc].toString(2).padStart(2,'0'));
+    nextPC=fetched.predNext;
+   }else nextPC=def.pc+4;
+  }
+  const [IF,ID,EX,MEM,WB]=slots;
+  // El cálculo del ADDI en EX está disponible para el siguiente ciclo por forwarding.
+  if(EX&&EX.op==='addi')regs[EX.dst]=(regs[EX.src]??0)+EX.imm;
+  stall=!!(ID&&ID.op==='bne'&&EX&&EX.op==='addi'&&(EX.dst===ID.a||EX.dst===ID.b));
+  if(ID&&ID.op==='bne'&&!stall){
+   const truth=regs[ID.a]!==regs[ID.b],actualNext=truth?ID.target:ID.pc+4;
+   flush=ID.predNext!==actualNext;
+   const before=bht[ID.pc],event={pc:ID.pc,actual:truth?'T':'NT',prediction:ID.predict?'T':'NT',success:ID.predict===truth,hit:ID.btbHit,flush,target:actualNext,before,cycle:cyc,ordinal:ID.pc===112?++innerCompleted:0};
+   branch=event;resolved.push(event);
+   bht[ID.pc]=bhtUpdate(before,bits,truth);
+   if(truth&&btbMode==='learning')btb[ID.pc]=ID.target;
+   if(flush)nextPC=actualNext;
+   forward=!!(MEM&&MEM.op==='addi'&&(MEM.dst===ID.a||MEM.dst===ID.b));
+  }
+  const active=slots.map(x=>x?{...x}:null);
+  if(flush&&IF)active[0].squash=true;
+  const event=branch?{...branch}:null;
+  frames.push({cycle:cyc,slots:active,regs:{...regs},bht:{...bht},btb:{...btb},fetched:fetched?{...fetched}:null,stall,flush,forward,event,events:resolved.map(x=>({...x})),nextPC});
+  let replacement=null;
+  if(stall)replacement={id:`n${++uid}`,op:'nop',name:'NOP',detail:'stall',pc:null};
+  else if(flush)replacement={id:`n${++uid}`,op:'nop',name:'NOP',detail:'flush',pc:null};
+  slots=[stall?IF:null,stall?ID:flush?replacement:IF,stall?replacement:ID,EX,MEM];
+  if(!programMap[nextPC]&&slots.every(x=>!x)){completed=true;break;}
+ }
+ if(!completed)throw Error('El bucle MIPS no terminó en los ciclos previstos');
+ return frames;
+}
+const traces={pred1:simulate(1,'preloaded'),pred2:simulate(2,'preloaded'),btb:simulate(2,'learning',BTBLOOP),noBTB:simulate(2,'disabled',BTBLOOP)};
+function comparePredictions(events){
+ let s1='T',s2=3,e1=0,e2=0;const mapped=[];
+ for(const event of events.filter(x=>x.pc===112)){
+  const a=event.actual,p1=s1,p2=s2>=2?'T':'NT';
+  if(p1!==a)e1++;if(p2!==a)e2++;
+  s1=a;s2=bhtUpdate(s2,2,a==='T');mapped.push({a,p1,p2,e1,e2,s1,s2});
+ }
+ return {s1,s2,e1,e2,mapped,n:mapped.length};
+}
+const branchModes={
+ pred:{title:'Págs. 94–95 · El MISMO programa, predicción de 1 y 2 bits',badge:'BHT: ¿tomado o no?',intro:'El código se ejecuta de verdad en el pipeline. Cambiá 1/2 bits para ver sus flush; ambos comparan los mismos ocho saltos del bucle interno.',theory:'<b>94:</b> el predictor de 1 bit repite el resultado anterior. <b>95:</b> el de 2 bits incrementa/decrementa un contador 00–11. Desde 11 hacen falta 2 NT para pasar a predecir NT; desde 10 basta 1. <b>Aquí los destinos están previamente en BTB</b> para aislar las diferencias de predicción.'},
+ btb:{title:'Pág. 96 · ¿Cuántos ciclos ahorra el BTB?',badge:'MISMO BUCLE · CON / SIN BTB',intro:'Misma estructura MIPS que en 94–95, pero 4 vueltas externas × 8 internas para hacer visible el ahorro. Compará con/sin BTB: el predictor BHT es siempre de 2 bits.',theory:'<b>Única diferencia respecto a 94–95:</b> este ejemplo repite más veces el mismo bucle (<code>$s0=4</code>, <code>$t0=8</code>). En ambos modos de la pág. 96 las instrucciones y predicciones son idénticas: cambia solo el uso del <b>BTB</b>, inicialmente vacío. SIN BTB, el destino se descubre en ID. CON BTB, cuando hace HIT se conoce ya en IF. El ahorro es del modelo didáctico, no una cifra universal.'}
+};
+let mode='p86',step=1,playing=null,activeStrategy=2,btbEnabled=true;
+const isStatic=()=>!!pipeCases[mode];
+const currentTrace=()=>traces[mode==='btb'?(btbEnabled?'btb':'noBTB'):activeStrategy===1?'pred1':'pred2'];
+const maximum=()=>mode==='btb'?Math.max(traces.noBTB.length,traces.btb.length):isStatic()?pipeCases[mode].n:currentTrace().length;
+const stop=()=>{if(playing!==null){clearInterval(playing);playing=null;}$('play').textContent='▶ Reproducir';$('cmpPlay').textContent='▶ Reproducir';};
+const stageCls=(ins)=>ins.op||ins.cls||'add';
+function chips(parts){$('signals').replaceChildren();for(const [label,val,kind] of parts){const box=E('div','chip '+(kind||''));box.append(E('span','',label),E('b','',String(val)));$('signals').append(box);}}
+function renderCode(lines,statuses){
+ $('code').replaceChildren();
+ lines.forEach((line,i)=>{
+  const [pc,code]=line,status=statuses[i]||{};
+  const node=E('div','codeline'+(status.wrong?' wrong':status.target?' target':status.active?' on':''));
+  node.append(E('span','idx',String(pc)),E('code','',code),E('span','stageval',status.label||''));$('code').append(node);
+ });
+}
+function resetTokens(){ $('tokens').replaceChildren(); }
+const createToken=(ins)=>{
+ const el=E('div','token '+stageCls(ins));el.dataset.uid=ins.id;
+ el.append(E('code','',ins.name||ins.label||ins.op),E('small','',ins.detail||''));$('tokens').append(el);return el;
+};
+function renderTokens(items){
+ const present=new Set();
+ for(const [idx,ins] of items.entries()){
+  if(!ins)continue;
+  present.add(ins.id);let node=$('tokens').querySelector(`[data-uid="${ins.id}"]`);
+  if(!node)node=createToken(ins);
+  node.style.setProperty('--pos',idx);
+  node.classList.toggle('flushing',!!ins.squash||!!ins.flushing);
+  node.classList.toggle('frozen',!!ins.frozen);
+  node.classList.toggle('forwarding',!!ins.forwarding);
+  node.classList.remove('hidden');
+ }
+ for(const n of [...$('tokens').children])if(!present.has(n.dataset.uid))n.classList.add('hidden');
+}
+function markStages(mark){for(const node of document.querySelectorAll('.stage')){node.classList.remove('stall','flush','forward','bubble');if(mark[node.dataset.stage])node.classList.add(mark[node.dataset.stage]);}}
+function staticTable(cfg,c){
+ const t=$('timeline');t.replaceChildren();const h=E('tr');h.append(E('th','','Instrucción'));
+ for(let col=1;col<=cfg.n;col++)h.append(E('th','',`C${col}`));t.append(h);
+ for(const ins of cfg.instr){const tr=E('tr');tr.append(E('td','inst',ins.label));
+  for(let col=1;col<=cfg.n;col++){const st=ins.seq[col-1]??null;let txt=st??'·';const classes=[];
+   if(st)classes.push('run');if(ins.cls==='nop'&&st)classes.push('bubble');
+   if(ins.flush===col){txt='FL';classes.push('drop');}
+   else if(ins.frozen?.includes(col)){txt='ID*';classes.push('hold');}
+   else if(ins.forward?.includes(col))classes.push('fp');
+   if(col===c)classes.push('activeStep');tr.append(E('td',classes.join(' '),txt));
+  }t.append(tr);
+ }
+}
+function paintStatic(){
+ const cfg=pipeCases[mode],c=step,mark=cfg.stages(c);markStages(mark);
+ const active=[];
+ for(const ins of cfg.instr){const stage=ins.seq[c-1]||null;if(!stage)continue;active.push({id:ins.id,name:ins.label,detail:ins.detail,cls:ins.cls,stage,flushing:ins.flush===c,frozen:!!ins.frozen?.includes(c),forwarding:!!ins.forward?.includes(c)});}
+ const slots=STAGES.map(x=>active.find(y=>y.stage===x)||null);
+ renderTokens(slots);
+ const real=cfg.instr.filter(x=>x.cls!=='nop');renderCode(cfg.code,cfg.code.map((_,i)=>{
+  const ins=real[i];if(!ins)return {};const stage=ins.seq[c-1];return ins.flush===c?{wrong:true,label:'✕ FLUSH'}:stage?{active:true,label:(ins.frozen?.includes(c)?'ID*':stage)}:{};
+ }));
+ chips(cfg.signal(c).map(([name,val,type])=>[name,val,type==='bad'?'bad':type==='warn'?'warn':'good']));
+ $('detailTitle').textContent='Tabla temporal · ID* = congelado · FL = descartado';staticTable(cfg,c);
+ $('message').innerHTML=cfg.desc[c-1];$('message').className='explain'+(c===cfg.key?' bad':'');
+ $('modeInfo').classList.add('hidden-block');$('strategyWrap').classList.add('hidden-block');
+}
+function renderDynamicCode(frame){
+ const program=mode==='btb'?BTBLOOP:LOOP;const stages=program.map(x=>{
+  const active=frame.slots.map((slot,i)=>slot?.pc===x.pc?(slot.squash?'FL':STAGES[i]+(frame.stall&&(i===0||i===1)?'*':'')):'').filter(Boolean);
+  return {active:!!active.length,wrong:frame.slots.some(y=>y?.pc===x.pc&&y.squash),label:active.join(' · ')};
+ });
+ renderCode(program.map(x=>[x.pc,`${x.label?x.label+' ':''}${x.text}`]),stages);
+}
+function predictInfo(frame){
+ const info=$('modeInfo');info.classList.remove('hidden-block');info.replaceChildren();
+ const summary=comparePredictions(frame.events),outer=frame.events.filter(x=>x.pc===120).length;
+ const reg=E('div','key-values');
+ for(const [label,value] of [['$t0',frame.regs.t0],['$s0',frame.regs.s0],['bne interno',`${summary.n}/8`]]){
+  const box=E('div','kv');box.append(E('span','',label),E('b','',String(value)));reg.append(box);
+ }info.append(reg);
+ const label=E('div','info-head');label.style.marginTop='8px';label.textContent='La misma instrucción 112 · dos maneras de predecir';info.append(label);
+ const pair=E('div','predictor-pair');
+ for(const bits of [1,2]){
+  const state=bits===1?summary.s1:summary.s2;
+  const st=bits===1?['NT','T']:[0,1,2,3];
+  const count=bits===1?summary.e1:summary.e2;const pred=bits===1?state:(state>=2?'T':'NT');
+  const card=E('div','predictor'+(activeStrategy===bits?' selected':''));
+  const head=E('div','ptop');head.append(E('span','',`${bits} bit${bits===2?'s':''}`),E('span','',`predice ${pred}`));card.append(head);
+  const states=E('div','pstates '+(bits===1?'one':''));
+  for(const s of st){const selected=s===state;const node=E('div','pstate'+(selected?' on':'')+((s==='NT'||(typeof s==='number'&&s<2))?' nt':''),bits===1?(s==='T'?'1':'0'):s.toString(2).padStart(2,'0'));states.append(node);}card.append(states);
+  const stat=E('div','pred-stat');stat.append(E('span','',`Errores ${count}`),E('strong','',`Aciertos ${summary.n-count}`));card.append(stat);pair.append(card);
+ }info.append(pair);
+ const events=E('div','pnote');events.style.marginTop='8px';events.textContent=`Salidas 4 y 8: NT. Reentrada 5: T. · Externos resueltos: ${outer}.`;info.append(events);
+ if(summary.n){const last=summary.mapped.at(-1);const note=E('div','pnote');note.style.marginTop='5px';note.textContent=`Último bne interno: ${last.a}. 1 bit: ${last.p1===last.a?'✓':'✕'} · 2 bits: ${last.p2===last.a?'✓':'✕'}.`;info.append(note);}
+}
+function btbInfo(frame){
+ const info=$('modeInfo');info.classList.remove('hidden-block');info.replaceChildren();
+ const without=traces.noBTB,withB=traces.btb;
+ const flushes=t=>t.filter(f=>f.flush).length;
+ const misses=t=>t.filter(f=>f.event&&f.event.actual==='T'&&f.event.success&&!f.event.hit).length;
+ const saved=without.length-withB.length;
+ const title=E('div','info-head','Mismas instrucciones y parámetros · BHT de 2 bits · BTB vacío');info.append(title);
+ const pair=E('div','btb-pair');
+ for(const [label,enabled,t] of [['SIN BTB',false,without],['CON BTB',true,withB]]){
+  const card=E('button','btb-option'+(btbEnabled===enabled?' selected':''));card.type='button';card.setAttribute('aria-pressed',String(btbEnabled===enabled));card.addEventListener('click',()=>{stop();btbEnabled=enabled;$('btbSwitch').value=enabled?'enabled':'disabled';step=1;resetTokens();render();});
+  card.append(E('span','btb-option-head',label),E('strong','btb-big',`${t.length} ciclos`),E('span','btb-option-note',`${flushes(t)} flush · ${misses(t)} saltos T sin destino en IF`));pair.append(card);
+ }info.append(pair);
+ const saving=E('div','btb-saving');saving.append(E('strong','',`AHORRO CON BTB: ${saved} ciclos`),E('span','',`(${(100*saved/without.length).toFixed(1)}% menos en este programa)`));info.append(saving);
+ const route=E('div','btb-route');const foundBranch=frame.fetched?.op==='bne'?frame.fetched:frame.slots.find(x=>x?.op==='bne');
+ const pc=foundBranch?.pc||112,def=LOOPMAP[pc];const hit=btbEnabled&&Object.hasOwn(frame.btb,String(pc));
+ let routeLabel='Esperando un bne...';
+ if(frame.fetched?.op==='bne')routeLabel=`IF: BHT=${frame.fetched.predict?'Taken':'Not Taken'} · ${btbEnabled?(frame.fetched.btbHit?'BTB HIT':'BTB MISS'):'SIN BTB'} · PC siguiente=${frame.fetched.predNext}`;
+ else if(frame.event)routeLabel=`ID: salto ${frame.event.actual} · ${frame.event.flush?'FLUSH: se corrigió la ruta':'sin FLUSH'}`;
+ else routeLabel=btbEnabled?`Tabla: ${Object.keys(frame.btb).length} destinos aprendidos`:'No hay tabla de destinos';
+ route.append(E('div','btb-route-h','Destino del próximo PC · observá la decisión en IF'),E('div','btb-route-val',routeLabel));info.append(route);
+ const paths=E('div','btb-paths');paths.title='Ejemplo: bne en PC112 predice Taken y efectivamente resulta Taken; BTB ya entrenado en la opción CON.';
+ for(const [enabled,label,seq] of [[false,'SIN', 'IF → 116 · FLUSH → 108'],[true,'CON','IF → 108 · DIRECTO (HIT)']]){
+  const lane=E('div','btb-path'+(btbEnabled===enabled?' chosen':'')+(enabled?' success':''));lane.append(E('b','',label),E('span','',seq));paths.append(lane);
+ }info.append(paths);
+ const mem=E('div','mem-grid compact-mem');
+ const bh=E('div','mem-card');bh.append(E('div','mem-title','BHT: ¿salta?'));
+ const bt=E('div','mem-card');bt.append(E('div','mem-title','BTB: ¿a dónde?'));
+ for(const def of [LOOP[3],LOOP[5]]){
+  const a=E('div','mem-row');a.append(E('span','',`PC ${def.pc}`),E('em','',`${frame.bht[def.pc].toString(2).padStart(2,'0')} → ${frame.bht[def.pc]>=2?'T':'NT'}`));bh.append(a);
+  const b=E('div','mem-row'+(!btbEnabled||!Object.hasOwn(frame.btb,String(def.pc))?' empty':''));b.append(E('span','',`PC ${def.pc}`),E('em','',btbEnabled?(Object.hasOwn(frame.btb,String(def.pc))?`→ ${frame.btb[def.pc]}`:'MISS'):'OFF'));bt.append(b);
+ }mem.append(bh,bt);info.append(mem);
+}
+function dynamicTable(trace,c){
+ const t=$('timeline');t.replaceChildren();const start=Math.max(1,c-8),end=Math.min(trace.length,Math.max(10,c+1));const header=E('tr');header.append(E('th','','Etapa'));
+ for(let n=start;n<=end;n++){const th=E('th','',`C${n}`);if(n===c)th.style.color='#ffd28f';header.append(th);}t.append(header);
+ for(let st=0;st<5;st++){
+  const tr=E('tr');tr.append(E('td','inst',STAGES[st]));
+  for(let n=start;n<=end;n++){
+   const frame=trace[n-1],ins=n<=c?frame.slots[st]:null;
+   const classes=[],label=ins?(ins.squash?'FL':ins.op==='nop'?'NOP':(frame.stall&&(st===0||st===1)?ins.op+'*':ins.op)):(n>c?'—':'·');
+   if(ins){classes.push('run');if(ins.op==='nop')classes.push('bubble');if(ins.squash)classes.push('drop');if(st===1&&frame.stall)classes.push('hold');}
+   if(n===c)classes.push('activeStep');const cell=E('td',classes.join(' '),label);cell.title=ins?`PC ${ins.pc??'—'} · ${ins.text||ins.name}`:'Vacío';tr.append(cell);
+  }t.append(tr);
+ }
+}
+function dynamicExplanation(frame){
+ const b=frame.event,f=frame.fetched;
+ const bits=mode==='btb'?2:activeStrategy;
+ let text='',severity='';
+ if(b){
+  const target=b.pc===112?'inner':'outer';
+  text=`<b>C${frame.cycle} · ID:</b> se ejecuta <code>bne</code> en PC=${b.pc} (${target}). Resultado <b>${b.actual}</b> con operandos ya disponibles. BHT (${bits} bits) pronosticó <b>${b.prediction}</b>: ${b.success?'<b>✓ acertó el resultado</b>':'<b>✕ se equivocó</b>'}. `;
+  if(b.flush){text+=`<b>FLUSH:</b> se anula la instrucción en IF y el próximo fetch será en <b>PC=${b.target}</b>.`;severity='bad';}
+  else {text+='El camino buscado en IF era correcto: <b>sin flush</b>.';severity='good';}
+  if(mode==='btb'&&b.actual==='T'&&btbEnabled)text+=` <b>BTB[${b.pc}] ← ${LOOPMAP[b.pc].target}</b>.`;
+  if(mode==='btb'&&b.actual==='T'&&b.success&&!b.hit)text+=' <b>La BHT acertó Taken, pero faltaba el destino en IF:</b> es una penalización por destino, no por dirección de salto mal predicha.';
+ }else if(frame.stall){text=`<b>C${frame.cycle} · STALL:</b> <code>bne</code> está en ID y depende de <code>addi</code> en EX. Se congela IF/ID; se inserta una NOP en EX. En el ciclo siguiente se compara usando el resultado reenviado.`;severity='warn';}
+ else if(f?.op==='bne'){
+  const pred=f.predict?'T':'NT',where=mode==='btb'&&!btbEnabled?'DESACTIVADO':f.btbHit?`HIT → ${f.target}`:'MISS (sin dirección)';
+  text=`<b>C${frame.cycle} · IF:</b> se busca <code>bne</code> PC=${f.pc}. BHT predice <b>${pred}</b>; BTB: <b>${where}</b>. `;
+  if(f.predict&&f.btbHit)text+=`Se elige especulativamente el destino PC=${f.target}.`;
+  else text+=`El fetch provisional continúa en PC=${f.pc+4} hasta conocer el destino en ID.`;
+  severity=f.predict&&!f.btbHit?'warn':'';
+ }else if(f){text=`<b>C${frame.cycle} · IF:</b> se busca <code>${f.text}</code> en PC=${f.pc}. Avanza por las cinco etapas; el PC siguiente se calcula según la predicción de los saltos.`;}
+ else text=`<b>C${frame.cycle}:</b> avanza el pipeline. Las burbujas no modifican registros y las instrucciones completadas salen por WB.`;
+ $('message').innerHTML=text;$('message').className='explain'+(severity?' '+severity:'');
+}
+function paintDynamic(){
+ const trace=currentTrace(),frame=trace[step-1];if(!frame)return;
+ const slots=frame.slots.map((ins,i)=>ins?{...ins,cls:stageCls(ins),name:ins.op==='nop'?'NOP':ins.op,detail:ins.pc===null?ins.detail:`PC ${ins.pc}`,frozen:frame.stall&&i===1,forwarding:frame.forward&&i===1,flushing:ins.squash}:null);
+ renderTokens(slots);
+ markStages({...(frame.stall?{IF:'stall',ID:'stall',EX:'bubble'}:{}),...(frame.flush?{IF:'flush'}:{}),...(frame.forward?{ID:'forward'}:{})});
+ renderDynamicCode(frame);if(mode==='pred')predictInfo(frame);else btbInfo(frame);
+ const branch=frame.event,fetch=frame.fetched;
+ chips([
+ ['Próximo PC',frame.nextPC,frame.flush?'bad':'good'],
+ ['Estado',frame.stall?'STALL · ID retenida':frame.flush?'FLUSH · IF descartada':branch?`Branch ${branch.actual}`:fetch?.op==='bne'?'Consulta BHT/BTB':'Avanza',frame.stall?'warn':frame.flush?'bad':'good'],
+ [mode==='btb'?'BTB seleccionado':'BHT / BTB',mode==='btb'?(btbEnabled?'ACTIVO (aprende)':'DESACTIVADO'):(branch?`pred ${branch.prediction} · ${branch.hit?'HIT':'MISS'}`:fetch?.op==='bne'?`${fetch.predict?'T':'NT'} · ${fetch.btbHit?'HIT':'MISS'}`:'—'),mode==='btb'&&!btbEnabled?'warn':'good']
+ ]);
+ $('detailTitle').textContent=`Pipeline, etapa por ciclo · C${Math.max(1,step-8)} a C${Math.min(trace.length,Math.max(10,step+1))}`;
+ dynamicTable(trace,step);dynamicExplanation(frame);
+}
+function render(){
+ const max=maximum();step=Math.min(max,Math.max(1,step));
+ $('range').min=1;$('range').max=max;$('range').value=step;
+ $('cycleLabel').textContent=`C${step} / ${max}`;$('rangeHint').textContent=`${Math.round(100*step/max)}% · ${max} ciclos`;
+ $('prev').disabled=step===1;$('next').disabled=step===max;
+ if(mode==='btb')paintComparison();else isStatic()?paintStatic():paintDynamic();
+ if(step===max)stop();
+}
+function choose(m){
+ mode=m;stop();step=1;resetTokens();document.querySelector('.app').classList.toggle('compare-active',m==='btb');$('btbComparison').classList.toggle('hidden-block',m!=='btb');
+ for(const tab of document.querySelectorAll('.tab')){const on=tab.dataset.mode===m;tab.classList.toggle('active',on);tab.setAttribute('aria-pressed',String(on));}
+ const cfg=pipeCases[m]||branchModes[m];$('scenarioTitle').textContent=cfg.title;$('scenarioIntro').textContent=cfg.intro;$('scenarioBadge').textContent=cfg.badge;
+ $('theory').innerHTML=cfg.theory;$('strategyWrap').classList.toggle('hidden-block',m!=='pred');$('strategy').value=activeStrategy;$('btbWrap').classList.toggle('hidden-block',m!=='btb');$('btbSwitch').value=btbEnabled?'enabled':'disabled';
+ $('codeHint').textContent=isStatic()?'Etapa resaltada por ciclo':'Las líneas en IF/ID/EX/MEM/WB se iluminan al avanzar';
+ $('highlight').textContent=isStatic()?'↻ Momento clave':m==='btb'?'↪ Próximo HIT':'↪ Próximo salto';render();
+}
+function seekNextBranch(){
+ const frames=currentTrace();
+ const filter=mode==='btb'
+  ?f=>f.fetched?.pc===112&&f.fetched.predict&&(btbEnabled?f.fetched.btbHit:true)
+  :f=>f.event!==null;
+ let found=frames.findIndex((f,i)=>i+1>step&&filter(f));
+ if(found<0)found=frames.findIndex(filter);
+ if(found>=0)step=found+1;render();
+}
+function advance(delta){stop();step+=delta;render()}
+$('prev').addEventListener('click',()=>advance(-1));$('next').addEventListener('click',()=>advance(1));
+$('range').addEventListener('input',e=>{stop();step=Number(e.target.value);render()});
+$('strategy').addEventListener('change',e=>{stop();activeStrategy=Number(e.target.value);step=1;resetTokens();render()});
+$('btbSwitch').addEventListener('change',e=>{stop();btbEnabled=e.target.value==='enabled';step=1;resetTokens();render()});
+$('play').addEventListener('click',()=>{
+ if(playing!==null){stop();return;}
+ if(step===maximum()){step=1;render();}
+ $('play').textContent='⏸ Pausar';$('cmpPlay').textContent='⏸ Pausar';playing=setInterval(()=>{if(step<maximum()){step++;render()}else stop()},870);
+});
+$('highlight').addEventListener('click',()=>{
+ stop();if(!isStatic()){seekNextBranch();return;}
+ const key=pipeCases[mode].key;step=step===key?Math.max(1,key-1):key;render();
+});
+for(const button of document.querySelectorAll('.tab'))button.addEventListener('click',()=>choose(button.dataset.mode));
+document.addEventListener('keydown',e=>{
+ if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;
+ if(e.key==='ArrowRight'){e.preventDefault();advance(1)}
+ if(e.key==='ArrowLeft'){e.preventDefault();advance(-1)}
+ if(e.key===' '){e.preventDefault();$('play').click()}
+});
+
+// ===== Página 96: mostrar los dos pipelines simultáneamente, con el MISMO reloj =====
+const cmpTotals=(trace,t)=>({flush:trace.slice(0,t).filter(f=>f.flush).length,stall:trace.slice(0,t).filter(f=>f.stall).length});
+function cmpShowTokens(which,frame){
+ const root=$(which+'Track'),parent=root.querySelector('.cmp-tokens');parent.replaceChildren();
+ root.querySelectorAll('.stage').forEach(x=>{x.classList.remove('stall','flush','forward','bubble')});
+ if(!frame)return;
+ const flag={...(frame.stall?{IF:'stall',ID:'stall',EX:'bubble'}:{}),...(frame.flush?{IF:'flush'}:{}),...(frame.forward?{ID:'forward'}:{})};
+ root.querySelectorAll('.stage').forEach(x=>{if(flag[x.dataset.stage])x.classList.add(flag[x.dataset.stage])});
+ frame.slots.forEach((ins,i)=>{if(!ins)return;const token=E('div','token '+(ins.op||'addi')+(ins.squash?' flushing':'')+(frame.stall&&i===1?' frozen':'')+(frame.forward&&i===1?' forwarding':''));token.style.setProperty('--pos',i);token.append(E('code','',ins.op==='nop'?'NOP':ins.op),E('small','',ins.pc===null?'burbuja':'PC '+ins.pc));parent.append(token);});
+}
+function cmpPaintTime(which,trace,t){
+ const table=$(which+'Time');table.replaceChildren();const start=Math.max(1,t-5),end=Math.min(trace.length,Math.max(t,6));
+ const head=E('tr');head.append(E('th','','Etapa'));
+ for(let cycle=start;cycle<=end;cycle++)head.append(E('th','',String(cycle)));table.append(head);
+ for(let st=0;st<5;st++){
+  const tr=E('tr');tr.append(E('th','',STAGES[st]));
+  for(let cycle=start;cycle<=end;cycle++){
+   const f=trace[cycle-1],ins=f?.slots[st],v=cycle>t?'·':!ins?'·':ins.squash?'FL':ins.op==='nop'?'NOP':ins.op;
+   let cls=(cycle===t?' current':'')+(ins?.squash?' drop':ins?.op==='nop'?' nop':f?.stall&&(st===0||st===1)?' hold':ins?' live':'');
+   const td=E('td',cls,v);if(ins)td.title='PC '+(ins.pc??'—')+': '+(ins.text||ins.op);tr.append(td);
+  }table.append(tr);
+ }
+}
+function cmpPaintCode(left,right){
+ const root=$('cmpProgram');root.replaceChildren();
+ BTBLOOP.forEach((ins)=>{
+  const a=left?.slots?.map((x,i)=>x?.pc===ins.pc?(x.squash?'FL':STAGES[i]):null).filter(Boolean)||[];
+  const b=right?.slots?.map((x,i)=>x?.pc===ins.pc?(x.squash?'FL':STAGES[i]):null).filter(Boolean)||[];
+  const row=E('div','cmp-line'+(a.length?' has-no':'')+(b.length?' has-yes':''));
+  const pa=E('span','phase'+(a.includes('FL')?' drop':a.length?' hot':''),a.includes('FL')?'FL':a[0]||'—');
+  const pb=E('span','phase'+(b.includes('FL')?' drop':b.length?' good':''),b.includes('FL')?'FL':b[0]||'—');
+  row.append(E('span','pc',ins.pc),E('code','',ins.text),pa,pb);root.append(row);
+ });
+}
+function cmpPaintLane(which,trace,clock,enabled){
+ const finished=clock>trace.length,actualClock=Math.min(clock,trace.length),frame=finished?null:trace[clock-1],summary=cmpTotals(trace,actualClock);
+ cmpShowTokens(which,frame);cmpPaintTime(which,trace,actualClock);
+ const metric=$(which+'Metrics');metric.replaceChildren();
+ for(const [label,value,cls] of [['Ciclo',finished?'FIN':clock,''],['Flush',summary.flush,summary.flush?'alert':''],['Stalls',summary.stall,'']]){
+  const el=E('div','cmp-metric '+cls);el.append(E('span','',label),E('strong','',String(value)));metric.append(el);
+ }
+ const route=$(which+'Route'),status=$(which+'Status');route.replaceChildren();status.className='cmp-status';
+ if(finished){route.append(E('div','route-major green',`Programa terminado en C${trace.length}`),E('div','route-minor','No entran nuevas instrucciones. El otro pipeline puede seguir ejecutando.'));status.textContent=`Total: ${summary.flush} flush, ${summary.stall} stalls.`;status.classList.add('success');return;}
+ const f=frame?.fetched,ev=frame?.event,have=Object.keys(frame.btb).length;
+ let main='',sub='',note='';
+ if(f?.op==='bne'){
+  const predicted=f.predict?'Taken':'Not Taken';
+  const path=f.predNext;
+  main=enabled?(f.btbHit?'BTB HIT → PC '+path:'BTB MISS → PC '+path):'SIN DESTINO → PC '+path;
+  sub=`IF lee bne PC ${f.pc} · BHT predice ${predicted}. ${enabled?(f.btbHit?'El destino se conoce YA en IF.':'Todavía no hay destino almacenado.'):'El PC continúa provisionalmente por PC+4.'}`;
+  note=f.predict&&f.btbHit?'Fetch directo del destino correcto si la predicción T se confirma.':'Todavía no puede usarse una dirección destino conocida.';
+ }else if(ev){
+  main=ev.flush?'FLUSH en ID: se descartó IF':'ID confirma: sin flush';
+  sub=`bne PC ${ev.pc} · resultado real ${ev.actual} · BHT ${ev.prediction}. Próximo PC ${ev.target}.`;
+  note=ev.flush?(ev.success?'BHT acertó Taken, pero faltaba el destino en IF.':'El camino predicho era incorrecto.'): 'No se descarta la instrucción en IF.';
+ }else if(frame.stall){main='STALL: bne espera dato';sub='La instrucción en ID depende del ADDI en EX; se inserta una NOP.';note='Este stall ocurre tanto con BTB como sin BTB.';}
+ else{const first=frame.slots[0];main=first?'IF → PC '+first.pc:'Avanza el pipeline';sub=enabled?'BTB aprendido: '+have+' entradas (PC 112 y/o 120).':'No se almacena ninguna dirección de salto.';note='Procesando instrucciones del mismo programa.';}
+ route.append(E('div','route-major'+(ev?.flush?' red':f?.btbHit?' green':''),main),E('div','route-minor',sub));
+ status.textContent=note;if(ev?.flush)status.classList.add('danger');else if(f?.btbHit||ev&&!ev.flush)status.classList.add('success');
+}
+function cmpNarrate(clock){
+ const no=traces.noBTB[clock-1],yes=traces.btb[clock-1],elem=$('cmpNarration');
+ let txt='';
+ if(clock===8)txt='<strong>C8 · mismo bne PC=112 en IF:</strong> los dos predicen Taken. Sin BTB propone <b>PC=116</b>; con BTB hace <b>HIT → PC=108</b>. Avanzá dos ciclos.';
+ else if(clock===9)txt='<strong>C9 · ¡Mirá IF!</strong> SIN BTB lee <b>addi PC=116</b> (incorrecta). CON BTB lee <b>addi PC=108</b> (correcta). Ambos tuvieron igual código y predicción.';
+ else if(clock===10)txt='<strong>C10 · Diferencia visible:</strong> SIN BTB: <b style="color:#ff9fac">FLUSH</b> de PC=116. CON BTB: <b style="color:#9effd5">sin flush</b>, conserva PC=108. En el ciclo siguiente aparece una NOP solamente por ese flush.';
+ else if(clock===11)txt='<strong>C11:</strong> SIN BTB busca recién PC=108 y una <b>NOP</b> avanza en ID; CON BTB ya busca el siguiente <code>bne</code>. Ganó un ciclo de progreso.';
+ else if(clock>traces.btb.length)txt='<strong>El pipeline CON BTB ya terminó:</strong> el SIN BTB continúa porque acumuló burbujas y redirecciones de PC adicionales.';
+ else if(yes?.fetched?.btbHit&&yes.fetched.predict)txt=`<strong>C${clock}:</strong> nuevo BTB HIT en PC=${yes.fetched.pc}: el destino ${yes.fetched.predNext} se conoce durante IF. Sin BTB se sigue por PC+4.`;
+ else if(no?.flush&&!yes?.flush)txt=`<strong>C${clock}:</strong> SIN BTB hace flush; CON BTB evita el descarte en este ciclo. El ahorro acumulado irá creciendo.`;
+ else if(yes?.event?.flush&&yes?.event&&!yes.event.success)txt=`<strong>C${clock}:</strong> el BTB no evita una predicción BHT equivocada. Aquí todavía se produce un flush: conocer la dirección no equivale a acertar Taken/Not Taken.`;
+ else txt='<strong>Ambos ejecutan el mismo programa</strong> y usan un BHT de 2 bits. La única diferencia es que CON BTB guarda destinos de saltos tomados y puede usarlos desde IF.';
+ elem.innerHTML=txt;
+}
+function paintComparison(){
+ const traceNo=traces.noBTB,traceYes=traces.btb,max=Math.max(traceNo.length,traceYes.length);
+ const fNo=step<=traceNo.length?traceNo[step-1]:null;
+ const fYes=step<=traceYes.length?traceYes[step-1]:null;
+ $('cmpCycle').textContent=`C${step} / ${max}`;$('cmpRange').max=max;$('cmpRange').value=step;
+ $('cmpPrev').disabled=step===1;$('cmpNext').disabled=step===max;$('cmpReset').disabled=step===1;
+ const saved=traceNo.length-traceYes.length;
+ $('cmpSaving').textContent=`${traceNo.length} − ${traceYes.length} = ${saved} ciclos`;
+ $('cmpSavingPct').textContent=`${(saved/traceNo.length*100).toFixed(1)} % menos · mismo código, mismo BHT de 2 bits.`;
+ cmpPaintCode(fNo,fYes);cmpPaintLane('cmpNo',traceNo,step,false);cmpPaintLane('cmpYes',traceYes,step,true);cmpNarrate(step);
+}
+$('cmpReset').addEventListener('click',()=>{stop();step=1;render()});
+$('cmpPrev').addEventListener('click',()=>advance(-1));
+$('cmpNext').addEventListener('click',()=>advance(1));
+$('cmpRange').addEventListener('input',e=>{stop();step=Number(e.target.value);render()});
+$('cmpFocus').addEventListener('click',()=>{stop();step=8;render()});
+$('cmpPlay').addEventListener('click',()=>$('play').click());
+
+choose('p86');
+</script></body></html>

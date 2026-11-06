@@ -1,0 +1,16 @@
+HELP
+
+ECHO hola
+
+SUM 10 20 30 40
+SUM -10 3 8 15
+SUM 5 hola 10
+
+MAX 5 8 2 100 -4 20
+MAX -5 -20 -3
+
+COUNT hola esto es una prueba
+
+FIND hola hola mundo hola prueba
+
+EXIT
