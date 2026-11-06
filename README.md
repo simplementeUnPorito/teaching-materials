@@ -1,6 +1,6 @@
-<h1 align="center">Teaching Materials: Programming in C, Automatic Control, Computer Architecture</h1>
-<p align="center"><b>Exercises, starter code, lab guides and a hardware plant used in university-level instruction in electronics and informatics engineering.</b><br>
-<img src="https://img.shields.io/badge/C-C11-1f6feb"> <img src="https://img.shields.io/badge/MATLAB-control-orange"> <img src="https://img.shields.io/badge/MIPS-assembly-lightgrey"> <img src="https://img.shields.io/badge/License-MIT-green"></p>
+<p align="center"><img src="docs/img/banner.svg" width="100%" alt="Teaching Materials"></p>
+
+<p align="center"><img src="https://img.shields.io/badge/C-C11-1f6feb"> <img src="https://img.shields.io/badge/MATLAB-control-orange"> <img src="https://img.shields.io/badge/MIPS-assembly-lightgrey"> <img src="https://img.shields.io/badge/License-MIT-green"></p>
 <p align="center"><a href="#english">English</a> · <a href="#español">Español</a></p>
 
 ## English
