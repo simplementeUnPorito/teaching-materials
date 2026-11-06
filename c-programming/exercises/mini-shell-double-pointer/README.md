@@ -1,4 +1,4 @@
-# Mini Shell — práctica de doble puntero en C
+# Mini Shell: práctica de doble puntero en C
 
 Proyecto para practicar `char **` mediante un tokenizador sencillo.
 
