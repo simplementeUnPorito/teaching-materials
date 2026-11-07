@@ -39,6 +39,8 @@ computer-architecture/
 ### The plant
 `control-systems-lab/plant/generarPlanta.m` builds two cascaded inverting first-order low-pass stages: R<sub>in</sub> = 47 kΩ and C = 100 nF in both, with R<sub>f</sub> = 150 kΩ (stage 1) and 15 kΩ (stage 2): time constants of 15 ms and 1.5 ms, corner frequencies of about 10.6 Hz and 106 Hz, total DC gain about 1.02.
 
+PCB design (EasyEDA): `control-systems-lab/plant/easyeda/`, preview `pcb-top.png`.
+
 ### Getting started
 - C: `gcc -std=c11 -Wall -Wextra *.c -o program` inside an exercise folder (some include a `Makefile` or `compilar.bat`).
 - MATLAB: run `generarPlanta.m` (Control System Toolbox).
