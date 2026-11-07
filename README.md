@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/banner.svg" width="100%" alt="Teaching Materials"></p>
 
-<p align="center"><img src="https://img.shields.io/badge/C-C11-1f6feb"> <img src="https://img.shields.io/badge/MATLAB-control-orange"> <img src="https://img.shields.io/badge/MIPS-assembly-lightgrey"> <img src="https://img.shields.io/badge/License-MIT-green"></p>
+<p align="center"><img src="https://img.shields.io/badge/Year-2025--2026-555"> <img src="https://img.shields.io/badge/C-C11-1f6feb"> <img src="https://img.shields.io/badge/MATLAB-control-orange"> <img src="https://img.shields.io/badge/MIPS-assembly-lightgrey"> <img src="https://img.shields.io/badge/License-MIT-green"></p>
 <p align="center"><a href="#english">English</a> · <a href="#español">Español</a></p>
 
 ## English
