@@ -6,7 +6,7 @@
 ## English
 
 ### Overview
-Instructional material I wrote as a university lecturer at Universidad Católica "Nuestra Señora de la Asunción" (Paraguay) for engineering students. It covers three areas: programming in C (recursion, pointers, dynamic memory, structures, callbacks), a control-systems laboratory (a physical analog plant and a sequence of lab guides from PID to optimal state-space control), and computer architecture (digital logic, MIPS assembly, pipeline hazards). **Only exercise statements and starter code are published; reference solutions are kept private so the exercises stay usable in class.**
+Instructional material prepared for engineering students at Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). It covers programming in C (recursion, pointers, dynamic memory, structures, callbacks), a control-systems laboratory (a physical analog plant and a sequence of lab guides from PID to optimal state-space control), and computer architecture (digital logic, MIPS assembly, pipeline hazards). **Only exercise statements and starter code are published; reference solutions are kept private so the exercises stay usable in class.**
 
 ### Highlights
 - Recursion with dynamic memory: an ATM that must enumerate every banknote combination, and a micromouse-style maze solver that must return all paths across ten predefined mazes, with a unit-test harness provided.
@@ -48,11 +48,11 @@ PCB design (EasyEDA): `control-systems-lab/plant/easyeda/`, preview `pcb-top.png
 - Handouts and code comments are in Spanish.
 
 ### Credits
-Elías David Álvarez Martínez, lecturer, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Several C handouts were prepared jointly with Lic. Carlos Troya, as stated in the PDFs. Instructors who want the reference solutions can contact me.
+Elías David Álvarez Martínez, lecturer, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Several C handouts were prepared jointly with Lic. Carlos Troya, as stated in the PDFs. Instructors can contact the author to request the reference solutions.
 
 ### License
 MIT, see `LICENSE`.
 
 ## Español
 
-Material docente que escribí como profesor universitario en la Universidad Católica "Nuestra Señora de la Asunción": programación en C, laboratorio de control con una planta analógica propia y arquitectura de computadoras. **Se publican solo enunciados y código base; las soluciones quedan privadas para que los ejercicios sigan sirviendo en clase.** Docentes que quieran las soluciones pueden escribirme. Varias guías de C se prepararon junto con el Lic. Carlos Troya.
+Material docente preparado para estudiantes de ingeniería de la Universidad Católica "Nuestra Señora de la Asunción": programación en C, laboratorio de control con una planta analógica propia y arquitectura de computadoras. **Se publican solo enunciados y código base; las soluciones quedan privadas para que los ejercicios sigan sirviendo en clase.** Los docentes pueden contactar al autor para solicitar las soluciones. Varias guías de C se prepararon junto con el Lic. Carlos Troya.
