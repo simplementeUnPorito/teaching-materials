@@ -56,4 +56,51 @@ MIT, see `LICENSE`.
 
 ## Español
 
-Material docente preparado para estudiantes de ingeniería de la Universidad Católica "Nuestra Señora de la Asunción": programación en C, laboratorio de control con una planta analógica propia y arquitectura de computadoras. **Se publican solo enunciados y código base; las soluciones quedan privadas para que los ejercicios sigan sirviendo en clase.** Los docentes pueden contactar al autor para solicitar las soluciones. Varias guías de C se prepararon junto con el Lic. Carlos Troya.
+### Descripción general
+Material didáctico preparado para estudiantes de ingeniería de la Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Abarca programación en C (recursión, punteros, memoria dinámica, estructuras, callbacks), prácticas de sistemas de control (una planta analógica física y una secuencia de guías desde PID hasta control óptimo en espacio de estados) y arquitectura de computadores (lógica digital, ensamblador MIPS, riesgos de pipeline). **Solo se publican los enunciados y el código inicial; las soluciones de referencia se mantienen privadas para que los ejercicios sigan siendo utilizables en clase.**
+
+### Aspectos destacados
+- Recursión con memoria dinámica: un cajero automático que debe enumerar todas las combinaciones de billetes y un solucionador de laberintos al estilo micromouse que debe devolver todas las rutas de diez laberintos predefinidos, con un arnés de pruebas unitarias incluido.
+- Una minishell con doble puntero basada en `siguienteToken(char **cursor, ...)`.
+- Búsqueda binaria con callbacks de comparación: código inicial más pruebas unitarias.
+- Una planta analógica física (dos etapas pasabajos inversoras en cascada sobre un TL082) con un script MATLAB para su función de transferencia, utilizada en siete guías prácticas.
+- Dos animaciones HTML autocontenidas sobre riesgos de salto en el pipeline MIPS y el comportamiento de stalls/burbujas.
+
+### Estructura del repositorio
+```
+c-programming/
+  exercises/
+    atm-recursion/                 enunciado (PDF)
+    maze-recursion/                plantilla para estudiantes con TODO, auxiliares de impresión y pruebas
+    mini-shell-double-pointer/     ejercicio de tokenizador char ** con guía de clase
+    binary-search-callbacks/       enunciado (PDF) + código inicial y pruebas unitarias
+    cookie-inventory/              estructuras e implementación de funciones (TODO)
+    supermarket-management-static/ enunciado (PDF)
+    guides/                        colecciones breves de problemas (PDF)
+  lecture-examples/                argumentos de línea de comandos, media y varianza (mostrados en clase)
+control-systems-lab/
+  plant/                           script de la planta, archivos MAT, esquemático de las dos etapas con amplificadores operacionales
+  guides/                          PID, lugar de las raíces, síntesis directa, ubicación de polos,
+                                   estimadores de estado, control integral, control óptimo con integrador
+                                   (la secuencia continúa con filtrado de Kalman; esa guía aún no está escrita)
+computer-architecture/
+  actividad de seno por serie de Taylor en MIPS, ejercicios de álgebra booleana / Karnaugh,
+  ejercicio de código máquina y pipeline, dos animaciones HTML de pipeline
+```
+
+### La planta
+`control-systems-lab/plant/generarPlanta.m` construye dos etapas pasabajos inversoras de primer orden en cascada: R<sub>in</sub> = 47 kΩ y C = 100 nF en ambas, con R<sub>f</sub> = 150 kΩ (etapa 1) y 15 kΩ (etapa 2). Sus constantes de tiempo son 15 ms y 1,5 ms, las frecuencias de corte son aproximadamente 10,6 Hz y 106 Hz, y la ganancia DC total es cercana a 1,02.
+
+Diseño de PCB (EasyEDA): `control-systems-lab/plant/easyeda/`, vista previa `pcb-top.png`.
+
+### Primeros pasos
+- C: ejecutar `gcc -std=c11 -Wall -Wextra *.c -o program` dentro de la carpeta de un ejercicio (algunos incluyen un `Makefile` o `compilar.bat`).
+- MATLAB: ejecutar `generarPlanta.m` (Control System Toolbox).
+- Animaciones HTML: abrirlas en cualquier navegador.
+- Los materiales y comentarios del código están en español.
+
+### Créditos
+Elías David Álvarez Martínez, docente, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Varios materiales de C se prepararon conjuntamente con Lic. Carlos Troya, como se indica en los PDF. Los docentes pueden contactar al autor para solicitar las soluciones de referencia.
+
+### Licencia
+MIT, consultar `LICENSE`.
