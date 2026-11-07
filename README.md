@@ -31,6 +31,7 @@ control-systems-lab/
   plant/                           plant script, MAT files, schematic of the two op-amp stages
   guides/                          PID, root locus, direct synthesis, pole placement,
                                    state estimators, integral control, optimal control with integrator
+                                   (the course continues to Kalman filtering; that guide is not written yet)
 computer-architecture/
   MIPS Taylor-series sine activity, Boolean algebra / Karnaugh exercises,
   machine-code and pipeline exercise, two pipeline HTML animations
