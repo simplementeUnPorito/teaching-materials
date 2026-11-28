@@ -12,7 +12,7 @@
 
 <a id="english"></a>
 
-Teaching materials from undergraduate engineering courses at [FCT — Universidad Católica "Nuestra Señora de la Asunción"](https://uca.edu.py), Paraguay. Three courses are covered: **Programming Languages I** (C), **Automatic Control**, and **Systems Architecture**. Exercise statements and starter code are published; reference solutions are kept private.
+Teaching materials from undergraduate engineering courses at [FCT — Universidad Católica "Nuestra Señora de la Asunción"](https://universidadcatolica.edu.py/), Paraguay. Three courses are covered: **Programming Languages I** (C), **Automatic Control**, and **Systems Architecture**. Exercise statements and starter code are published; reference solutions are kept private.
 
 ---
 
@@ -32,6 +32,18 @@ Exercises in C11 targeting the full undergraduate progression: control flow, str
 | [Guides](c-programming/exercises/guides/) | Short problem sets on control flow and self-assessment |
 
 Lecture examples are in [`c-programming/lecture-examples/`](c-programming/lecture-examples/): command-line arguments, mean and variance.
+
+**Theory slides and notes** ([`c-programming/theory/`](c-programming/theory/)):
+
+| File | Content |
+|---|---|
+| [guia_didactica_C.pdf](c-programming/theory/guia_didactica_C.pdf) | Course guide and overview |
+| [proceso de compilación.pdf](c-programming/theory/proceso%20de%20compilación.pdf) | Compilation process |
+| [4-Funciones_y_estructura_de_un_programa_v2.pdf](c-programming/theory/4-Funciones_y_estructura_de_un_programa_v2.pdf) | Functions and program structure |
+| [5-Punteros y matrices.pdf](c-programming/theory/5-Punteros%20y%20matrices.pdf) | Pointers and arrays |
+| [Memoria Dinámica.pdf](c-programming/theory/Memoria%20Dinámica.pdf) | Dynamic memory |
+| [recursion.pdf](c-programming/theory/recursion.pdf) | Recursion |
+| [7-entrada y salida.pdf](c-programming/theory/7-entrada%20y%20salida.pdf) | Input and output |
 
 Build any exercise with:
 ```sh
@@ -64,6 +76,27 @@ Plant files: [`control-systems-lab/plant/`](control-systems-lab/plant/) — MATL
 
 Run `generarPlanta.m` with the Control System Toolbox to regenerate the plant model.
 
+**Theory slides, notes and scripts** ([`control-systems-lab/theory/`](control-systems-lab/theory/)):
+
+| File | Content |
+|---|---|
+| [Capitulo_1.pptx](control-systems-lab/theory/Capitulo_1.pptx) | Chapter 1 — Introduction |
+| [Capitulo_2.pptx](control-systems-lab/theory/Capitulo_2.pptx) | Chapter 2 |
+| [Capitulo_3.pptx](control-systems-lab/theory/Capitulo_3.pptx) | Chapter 3 |
+| [PID.ppt](control-systems-lab/theory/PID.ppt) | PID control |
+| [Diseño_STD.pptx](control-systems-lab/theory/Diseño_STD.pptx) | Standard design methods |
+| [Diseño via ubicacion arbitraria de polos.pptx](control-systems-lab/theory/Diseño%20via%20ubicacion%20arbitraria%20de%20polos.pptx) | Pole placement design (slides) |
+| [Diseño via ubicación arbitraria de polos.pdf](control-systems-lab/theory/Diseño%20via%20ubicación%20arbitraria%20de%20polos.pdf) | Pole placement design (notes) |
+| [Control Multivariable y Óptimo.pptx](control-systems-lab/theory/Control%20Multivariable%20y%20Óptimo.pptx) | Multivariable and optimal control (slides) |
+| [Control Multivariable y Óptimo.pdf](control-systems-lab/theory/Control%20Multivariable%20y%20Óptimo.pdf) | Multivariable and optimal control (notes) |
+| [kalman.pdf](control-systems-lab/theory/kalman.pdf) | Kalman filter |
+| [myee480-p6-statespace.pdf](control-systems-lab/theory/myee480-p6-statespace.pdf) | State-space reference |
+| [astrom-ch6.pdf](control-systems-lab/theory/astrom-ch6.pdf) | Åström — Chapter 6 |
+| [Hist_FeedbackControl.pdf](control-systems-lab/theory/Hist_FeedbackControl.pdf) | History of feedback control |
+| [history.pdf](control-systems-lab/theory/history.pdf) | Control history supplement |
+| [Tesis.pdf](control-systems-lab/theory/Tesis.pdf) | Reference thesis |
+| [refi.m](control-systems-lab/theory/refi.m) · [l_raices.m](control-systems-lab/theory/l_raices.m) · [Int_espacio_est.m](control-systems-lab/theory/Int_espacio_est.m) · [Ogata_4_9.m](control-systems-lab/theory/Ogata_4_9.m) · [Ogata_4_12.m](control-systems-lab/theory/Ogata_4_12.m) | MATLAB scripts |
+
 ---
 
 ## Systems Architecture
@@ -80,6 +113,16 @@ Run `generarPlanta.m` with the Control System Toolbox to regenerate the plant mo
 | [ESPHome and Home Assistant lab](computer-architecture/esphome-home-assistant-lab.md) | IoT integration, YAML configuration |
 
 Open the HTML animations in any browser — no build step needed.
+
+**Theory notes** ([`computer-architecture/theory/`](computer-architecture/theory/)):
+
+| File | Content |
+|---|---|
+| [arqui.pdf](computer-architecture/theory/arqui.pdf) | Course notes |
+| [00-introducción.pdf](computer-architecture/theory/00-introducción.pdf) | Introduction |
+| [Chapter_02_instruction.pdf](computer-architecture/theory/Chapter_02_instruction.pdf) | Instruction set |
+| [Chapter_04_the_processor.pdf](computer-architecture/theory/Chapter_04_the_processor.pdf) | The processor |
+| [Chapter_05_memory.pdf](computer-architecture/theory/Chapter_05_memory.pdf) | Memory hierarchy |
 
 ---
 
@@ -99,7 +142,7 @@ MIT License — see [`LICENSE`](LICENSE).
 
 <a id="español"></a>
 
-Materiales de cátedra de cursos de ingeniería electrónica en [FCT — Universidad Católica "Nuestra Señora de la Asunción"](https://uca.edu.py), Paraguay. Se publican enunciados y código inicial de tres materias: **Lenguajes de Programación I** (C), **Control Automático** y **Arquitectura de Sistemas**. Las soluciones de referencia se mantienen privadas.
+Materiales de cátedra de cursos de ingeniería electrónica en [FCT — Universidad Católica "Nuestra Señora de la Asunción"](https://universidadcatolica.edu.py/), Paraguay. Se publican enunciados y código inicial de tres materias: **Lenguajes de Programación I** (C), **Control Automático** y **Arquitectura de Sistemas**. Las soluciones de referencia se mantienen privadas.
 
 ---
 
@@ -119,6 +162,18 @@ Ejercicios en C11 que cubren toda la progresión del curso: control de flujo, es
 | [Guías](c-programming/exercises/guides/) | Conjuntos breves de problemas sobre control de flujo y autoevaluación |
 
 Ejemplos de clase en [`c-programming/lecture-examples/`](c-programming/lecture-examples/): argumentos de línea de comandos, media y varianza.
+
+**Teoría** ([`c-programming/theory/`](c-programming/theory/)):
+
+| Archivo | Contenido |
+|---|---|
+| [guia_didactica_C.pdf](c-programming/theory/guia_didactica_C.pdf) | Guía didáctica del curso |
+| [proceso de compilación.pdf](c-programming/theory/proceso%20de%20compilación.pdf) | Proceso de compilación |
+| [4-Funciones_y_estructura_de_un_programa_v2.pdf](c-programming/theory/4-Funciones_y_estructura_de_un_programa_v2.pdf) | Funciones y estructura de un programa |
+| [5-Punteros y matrices.pdf](c-programming/theory/5-Punteros%20y%20matrices.pdf) | Punteros y matrices |
+| [Memoria Dinámica.pdf](c-programming/theory/Memoria%20Dinámica.pdf) | Memoria dinámica |
+| [recursion.pdf](c-programming/theory/recursion.pdf) | Recursión |
+| [7-entrada y salida.pdf](c-programming/theory/7-entrada%20y%20salida.pdf) | Entrada y salida |
 
 Compilar cualquier ejercicio con:
 ```sh
@@ -151,6 +206,27 @@ Archivos de la planta: [`control-systems-lab/plant/`](control-systems-lab/plant/
 
 Ejecutar `generarPlanta.m` con el Control System Toolbox para regenerar el modelo.
 
+**Teoría, diapositivas y scripts** ([`control-systems-lab/theory/`](control-systems-lab/theory/)):
+
+| Archivo | Contenido |
+|---|---|
+| [Capitulo_1.pptx](control-systems-lab/theory/Capitulo_1.pptx) | Capítulo 1 — Introducción |
+| [Capitulo_2.pptx](control-systems-lab/theory/Capitulo_2.pptx) | Capítulo 2 |
+| [Capitulo_3.pptx](control-systems-lab/theory/Capitulo_3.pptx) | Capítulo 3 |
+| [PID.ppt](control-systems-lab/theory/PID.ppt) | Control PID |
+| [Diseño_STD.pptx](control-systems-lab/theory/Diseño_STD.pptx) | Métodos estándar de diseño |
+| [Diseño via ubicacion arbitraria de polos.pptx](control-systems-lab/theory/Diseño%20via%20ubicacion%20arbitraria%20de%20polos.pptx) | Diseño por ubicación de polos (diapositivas) |
+| [Diseño via ubicación arbitraria de polos.pdf](control-systems-lab/theory/Diseño%20via%20ubicación%20arbitraria%20de%20polos.pdf) | Diseño por ubicación de polos (apuntes) |
+| [Control Multivariable y Óptimo.pptx](control-systems-lab/theory/Control%20Multivariable%20y%20Óptimo.pptx) | Control multivariable y óptimo (diapositivas) |
+| [Control Multivariable y Óptimo.pdf](control-systems-lab/theory/Control%20Multivariable%20y%20Óptimo.pdf) | Control multivariable y óptimo (apuntes) |
+| [kalman.pdf](control-systems-lab/theory/kalman.pdf) | Filtro de Kalman |
+| [myee480-p6-statespace.pdf](control-systems-lab/theory/myee480-p6-statespace.pdf) | Referencia espacio de estados |
+| [astrom-ch6.pdf](control-systems-lab/theory/astrom-ch6.pdf) | Åström — Capítulo 6 |
+| [Hist_FeedbackControl.pdf](control-systems-lab/theory/Hist_FeedbackControl.pdf) | Historia del control por realimentación |
+| [history.pdf](control-systems-lab/theory/history.pdf) | Complemento histórico |
+| [Tesis.pdf](control-systems-lab/theory/Tesis.pdf) | Tesis de referencia |
+| [refi.m](control-systems-lab/theory/refi.m) · [l_raices.m](control-systems-lab/theory/l_raices.m) · [Int_espacio_est.m](control-systems-lab/theory/Int_espacio_est.m) · [Ogata_4_9.m](control-systems-lab/theory/Ogata_4_9.m) · [Ogata_4_12.m](control-systems-lab/theory/Ogata_4_12.m) | Scripts MATLAB |
+
 ---
 
 ## Arquitectura de Sistemas
@@ -167,6 +243,16 @@ Ejecutar `generarPlanta.m` con el Control System Toolbox para regenerar el model
 | [Laboratorio ESPHome y Home Assistant](computer-architecture/esphome-home-assistant-lab.md) | Integración IoT, configuración YAML |
 
 Las animaciones HTML se abren directamente en cualquier navegador.
+
+**Teoría** ([`computer-architecture/theory/`](computer-architecture/theory/)):
+
+| Archivo | Contenido |
+|---|---|
+| [arqui.pdf](computer-architecture/theory/arqui.pdf) | Apuntes del curso |
+| [00-introducción.pdf](computer-architecture/theory/00-introducción.pdf) | Introducción |
+| [Chapter_02_instruction.pdf](computer-architecture/theory/Chapter_02_instruction.pdf) | Conjunto de instrucciones |
+| [Chapter_04_the_processor.pdf](computer-architecture/theory/Chapter_04_the_processor.pdf) | El procesador |
+| [Chapter_05_memory.pdf](computer-architecture/theory/Chapter_05_memory.pdf) | Jerarquía de memoria |
 
 ---
 
