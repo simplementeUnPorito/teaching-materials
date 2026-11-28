@@ -6,14 +6,19 @@
 ## English
 
 ### Overview
-Instructional material prepared for engineering students at Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). It covers programming in C (recursion, pointers, dynamic memory, structures, callbacks), a control-systems laboratory (a physical analog plant and a sequence of lab guides from PID to optimal state-space control), and computer architecture (digital logic, MIPS assembly, pipeline hazards). **Only exercise statements and starter code are published; reference solutions are kept private so the exercises stay usable in class.**
+Instructional material prepared for engineering students at Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). It covers programming in C (recursion, pointers, dynamic memory, structures, callbacks), a control-systems laboratory (a physical analog plant and a sequence of lab guides from PID to Kalman filtering and LQG), and computer architecture (digital logic, MIPS assembly, pipeline hazards). **Only exercise statements and starter code are published; reference solutions are kept private so the exercises stay usable in class.**
 
 ### Highlights
 - Recursion with dynamic memory: an ATM that must enumerate every banknote combination, and a micromouse-style maze solver that must return all paths across ten predefined mazes, with a unit-test harness provided.
 - A double-pointer mini-shell built around `siguienteToken(char **cursor, ...)`.
 - Binary search with comparison callbacks: starter code plus unit tests.
-- A physical analog plant (two cascaded inverting low-pass stages on a TL082) with a MATLAB script for its transfer function, used across seven lab guides.
+- A physical analog plant (two cascaded inverting low-pass stages on a TL082) with a MATLAB script for its transfer function, used throughout the control lab.
 - Two self-contained HTML animations of MIPS pipeline branch hazards and stall/bubble behaviour.
+
+### Practice paths
+- **Programming in C** — Start with [CSV sales processing](c-programming/exercises/sales-csv/) to practice tokenization and validation. Continue with [subset sum](c-programming/exercises/subset-sum/) for recursion and edge cases.
+- **Control systems** — Build on [optimal control with integral action](control-systems-lab/guides/09-optimal-control-with-integrator.pdf) with [Kalman filtering and LQG](control-systems-lab/guides/10-kalman-lqg.md). Compare simulation and PSoC 5LP results using the same test conditions.
+- **Systems architecture** — Compare [direct and set-associative caches](computer-architecture/cache-mapping-practice.md). On ESP32, go from [GPIO and state machines](computer-architecture/esp32-gpio-state-machine.md) to [ESPHome and Home Assistant](computer-architecture/esphome-home-assistant-lab.md).
 
 ### Repository layout
 ```
@@ -31,7 +36,7 @@ control-systems-lab/
   plant/                           plant script, MAT files, schematic of the two op-amp stages
   guides/                          PID, root locus, direct synthesis, pole placement,
                                    state estimators, integral control, optimal control with integrator
-                                   (the course continues to Kalman filtering; that guide is not written yet)
+                                   Kalman filtering and LQG
 computer-architecture/
   MIPS Taylor-series sine activity, Boolean algebra / Karnaugh exercises,
   machine-code and pipeline exercise, two pipeline HTML animations
@@ -57,14 +62,19 @@ MIT, see `LICENSE`.
 ## Español
 
 ### Descripción general
-Material didáctico preparado para estudiantes de ingeniería de la Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Abarca programación en C (recursión, punteros, memoria dinámica, estructuras, callbacks), prácticas de sistemas de control (una planta analógica física y una secuencia de guías desde PID hasta control óptimo en espacio de estados) y arquitectura de computadores (lógica digital, ensamblador MIPS, riesgos de pipeline). **Solo se publican los enunciados y el código inicial; las soluciones de referencia se mantienen privadas para que los ejercicios sigan siendo utilizables en clase.**
+Material didáctico preparado para estudiantes de ingeniería de la Universidad Católica "Nuestra Señora de la Asunción" (Paraguay). Abarca programación en C (recursión, punteros, memoria dinámica, estructuras, callbacks), prácticas de sistemas de control (una planta analógica física y una secuencia de guías desde PID hasta filtro de Kalman y control LQG) y arquitectura de computadores (lógica digital, ensamblador MIPS, riesgos de pipeline). **Solo se publican los enunciados y el código inicial; las soluciones de referencia se mantienen privadas para que los ejercicios sigan siendo utilizables en clase.**
 
 ### Aspectos destacados
 - Recursión con memoria dinámica: un cajero automático que debe enumerar todas las combinaciones de billetes y un solucionador de laberintos al estilo micromouse que debe devolver todas las rutas de diez laberintos predefinidos, con un arnés de pruebas unitarias incluido.
 - Una minishell con doble puntero basada en `siguienteToken(char **cursor, ...)`.
 - Búsqueda binaria con callbacks de comparación: código inicial más pruebas unitarias.
-- Una planta analógica física (dos etapas pasabajos inversoras en cascada sobre un TL082) con un script MATLAB para su función de transferencia, utilizada en siete guías prácticas.
+- Una planta analógica física (dos etapas pasabajos inversoras en cascada sobre un TL082) con un script MATLAB para su función de transferencia, utilizada en las prácticas de control.
 - Dos animaciones HTML autocontenidas sobre riesgos de salto en el pipeline MIPS y el comportamiento de stalls/burbujas.
+
+### Itinerarios de práctica
+- **Lenguajes de Programación I** — Empezá con [procesamiento de ventas en CSV](c-programming/exercises/sales-csv/) para practicar tokenización y validación. Seguí con [subconjuntos que suman un objetivo](c-programming/exercises/subset-sum/) para trabajar recursión y casos límite.
+- **Control Automático** — Después del [control óptimo con integrador](control-systems-lab/guides/09-optimal-control-with-integrator.pdf), seguí con [filtro de Kalman y control LQG](control-systems-lab/guides/10-kalman-lqg.md). Compará la simulación y el ensayo en PSoC 5LP bajo las mismas condiciones.
+- **Arquitectura de Sistemas** — Compará [cachés directas y asociativas por conjuntos](computer-architecture/cache-mapping-practice.md). En ESP32, pasá de [GPIO y máquinas de estados](computer-architecture/esp32-gpio-state-machine.md) a [ESPHome y Home Assistant](computer-architecture/esphome-home-assistant-lab.md).
 
 ### Estructura del repositorio
 ```
@@ -82,7 +92,7 @@ control-systems-lab/
   plant/                           script de la planta, archivos MAT, esquemático de las dos etapas con amplificadores operacionales
   guides/                          PID, lugar de las raíces, síntesis directa, ubicación de polos,
                                    estimadores de estado, control integral, control óptimo con integrador
-                                   (la secuencia continúa con filtrado de Kalman; esa guía aún no está escrita)
+                                   filtro de Kalman y control LQG
 computer-architecture/
   actividad de seno por serie de Taylor en MIPS, ejercicios de álgebra booleana / Karnaugh,
   ejercicio de código máquina y pipeline, dos animaciones HTML de pipeline
