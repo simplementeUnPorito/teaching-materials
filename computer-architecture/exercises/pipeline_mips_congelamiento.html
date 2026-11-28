@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline MIPS — Ver cómo se congela</title>
+<style>
+:root{--bg:#0b1322;--card:#131f31;--border:#31435a;--txt:#e9f3ff;--muted:#afc2d9;--blue:#6bb7f4;--green:#58dbb4;--violet:#bca3ff;--orange:#ffbf59;--red:#ff858c;--soft:#192a42}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font:16px/1.48 system-ui,-apple-system,'Segoe UI',sans-serif;margin:0}
+main{max-width:1040px;margin:0 auto;padding:27px 20px 60px}
+h1{font-size:clamp(25px,4.5vw,35px);line-height:1.15;margin:0 0 9px}
+p{margin:0 0 14px}.sub{color:var(--muted)}
+.card{border:1px solid var(--border);background:var(--card);border-radius:15px;padding:20px;margin:17px 0}
+.code{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.code code{font:14px Consolas,'Courier New',monospace;color:#e6f0ff;background:#213149;border:1px solid #3b506b;padding:6px 10px;border-radius:7px}
+code b{color:var(--green)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;font-weight:650;border:1px solid #54708e;background:#21344d;color:var(--txt);border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){background:#355475}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:#1d5e99;border-color:#4389c3}
+button.special{border-color:#aa8745;color:#ffe0a6}
+#cycleLabel{font-size:14px;margin-left:auto;color:var(--muted);white-space:nowrap}
+.range{width:100%;accent-color:#68aff1;cursor:pointer;margin:0 0 5px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:18px}
+.viewport{overflow-x:auto;padding-bottom:6px}
+.stageTrack{position:relative;min-width:640px;height:211px;border:1px solid var(--border);background:#0c1728;border-radius:11px;overflow:hidden}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);height:100%}
+.stage{border-right:1px dashed #36506b;position:relative;padding:10px 4px;text-align:center}
+.stage:last-child{border-right:0}
+.stage strong{font-size:19px;display:block;color:#ddecff}
+.stage small{display:block;color:#8faac7;font-size:11px}
+.stage.stall{background:#a86e1c18}
+.stage.stall:after{content:'🔒 CONGELADO';position:absolute;bottom:10px;left:2px;right:2px;color:#ffcc7b;font-size:11px;font-weight:800;letter-spacing:.2px}
+.stage.written:after{content:'NOP INYECTADA';position:absolute;bottom:10px;left:2px;right:2px;color:var(--red);font-size:10px;font-weight:800}
+.token{position:absolute;top:79px;left:calc(var(--pos,0)*20% + 8px);width:calc(20% - 16px);height:76px;border:2px solid;border-radius:10px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:4px;transition:left .68s cubic-bezier(.21,.75,.2,1),opacity .22s,transform .35s;z-index:2;box-shadow:0 7px 12px #0003;pointer-events:none;text-align:center}
+.token code{font:700 clamp(12px,1.6vw,16px) Consolas,monospace}
+.token small{font-size:11px;font-weight:700}
+.token.hidden{opacity:0;visibility:hidden;transition:left .68s,opacity .22s,visibility 0s .22s}
+.token.frozen{box-shadow:0 0 0 3px #ffbf5949,0 7px 12px #0003}
+.token.lw{background:#193a57;border-color:#65b2ec;color:#a9dcff}
+.token.and{background:#163f36;border-color:#55d9a9;color:#adffdc}
+.token.or{background:#352d50;border-color:#ae9bea;color:#ded4ff}
+.token.add{background:#303747;border-color:#91a9c9;color:#dae8fa}
+.token.nop{background:#522e3a;border-color:#ff7a86;color:#ffd4d9}
+.ghost{z-index:5;border-style:dashed;background:#804c30;border-color:#ffbf59;color:#ffead2;opacity:0;visibility:hidden;transition:none}
+.ghost.active{opacity:1;visibility:visible}
+.ghost.moved{left:calc(2*20% + 8px);transition:left .65s cubic-bezier(.2,.75,.2,1),background-color .15s}
+.ghost.morphed{background:#522e3a;border-color:#ff7a86;color:#ffe2e5;transform:scale(1.05)}
+.message{border-left:4px solid var(--blue);background:var(--soft);padding:14px 17px;border-radius:7px;margin-top:15px;min-height:85px}
+.message.warning{border-left-color:var(--orange)}
+.message strong{color:white}
+.signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.signal{background:#192b42;border:1px solid #34506c;border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.signal em{font-style:normal;color:#9be2d1;font-weight:700}
+.signal.stop em{color:#ffcb75}
+.signal.bubble em{color:#ffa5ad}
+.guide{color:var(--muted);font-size:13px;margin-top:13px}
+.narrative{font-size:15px;line-height:1.6}
+.narrative b{color:#ffcb75}
+.key{display:flex;flex-wrap:wrap;gap:17px;margin-top:12px;font-size:12px;color:var(--muted)}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:var(--blue)}
+.key span:nth-child(2)::before{background:var(--orange)}.key span:nth-child(3)::before{background:var(--red)}
+@media(max-width:700px){main{padding:17px 12px 30px}.card{padding:14px}.signals{grid-template-columns:1fr}.stageTrack{height:197px}.token{top:76px}#cycleLabel{width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){.token,.ghost{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Pipeline MIPS: ver el <i>stall</i> y la burbuja</h1>
+<p class="sub">Las instrucciones se mueven por las 5 etapas. En el ciclo 4 vas a ver cuáles se congelan y cómo aparece la NOP.</p>
+<section class="card">
+<p><strong>Programa de la diapositiva</strong></p>
+<div class="code"><code><b>I1</b> lw $2, 20($1)</code><code><b>I2</b> and $4, $2, $5</code><code><b>I3</b> or $8, $2, $6</code><code><b>I4</b> add $9, $4, $2</code></div>
+</section>
+<section class="card">
+<div class="controls">
+<button id="prev" type="button">← Atrás</button>
+<button class="primary" id="next" type="button">Siguiente →</button>
+<button id="play" type="button">▶ Reproducir</button>
+<button id="replay" class="special" type="button">↻ Ver congelamiento</button>
+<span id="cycleLabel">Ciclo 1 / 9</span>
+</div>
+<input id="range" class="range" aria-label="Elegir ciclo" type="range" min="1" max="9" value="1">
+<div class="ticks"><span>C1</span><span>C3: hazard</span><span>C4: stall + NOP</span><span>C5: forwarding</span><span>C9</span></div>
+<div class="viewport">
+<div class="stageTrack" id="stageTrack" aria-label="Estado animado de las etapas IF, ID, EX, MEM y WB">
+<div class="stages">
+<div class="stage" data-stage="IF"><strong>IF</strong><small>Buscar instrucción</small></div>
+<div class="stage" data-stage="ID"><strong>ID</strong><small>Leer registros</small></div>
+<div class="stage" data-stage="EX"><strong>EX</strong><small>Ejecutar ALU</small></div>
+<div class="stage" data-stage="MEM"><strong>MEM</strong><small>Leer/escribir memoria</small></div>
+<div class="stage" data-stage="WB"><strong>WB</strong><small>Guardar resultado</small></div>
+</div>
+<div class="token lw hidden" id="lw"><code>lw</code><small>I1 · carga $2</small></div>
+<div class="token and hidden" id="and"><code>and</code><small>I2 · usa $2</small></div>
+<div class="token or hidden" id="or"><code>or</code><small>I3 · usa $2</small></div>
+<div class="token add hidden" id="add"><code>add</code><small>I4 · usa $4</small></div>
+<div class="token nop hidden" id="nop"><code>NOP</code><small>burbuja</small></div>
+<div class="token ghost" id="ghost"><code>and →</code><small>avance cancelado</small></div>
+</div>
+</div>
+<div class="key"><span>Instrucción normal</span><span>Etapa congelada</span><span>NOP inyectada</span></div>
+<div id="message" class="message" aria-live="polite"></div>
+<div class="signals">
+<div class="signal" id="signalPC"><span>PC</span><em>Avanza</em></div>
+<div class="signal" id="signalIFID"><span>Registro IF/ID</span><em>Avanza</em></div>
+<div class="signal" id="signalIDEX"><span>Registro ID/EX</span><em>Normal</em></div>
+</div>
+<p class="guide">Avanzá con «Siguiente» o usá «↻ Ver congelamiento» para repetir la transición C3 → C4. También podés usar las flechas del teclado.</p>
+</section>
+<section class="card narrative">
+<strong>Importante:</strong> cuando el libro dice <b>“and becomes nop”</b>, <b>no se borra la instrucción AND real</b>. La AND original <b>permanece congelada en ID</b>. Lo que se iba a mandar a EX se reemplaza por una <b>NOP</b>. Al mismo tiempo, OR se queda esperando en IF.
+</section>
+</main>
+<script>
+'use strict';
+const STAGES=['IF','ID','EX','MEM','WB'];
+const timelines={
+ lw:['IF','ID','EX','MEM','WB',null,null,null,null],
+ and:[null,'IF','ID','ID','EX','MEM','WB',null,null],
+ or:[null,null,'IF','IF','ID','EX','MEM','WB',null],
+ add:[null,null,null,null,'IF','ID','EX','MEM','WB'],
+ nop:[null,null,null,'EX','MEM','WB',null,null,null]
+};
+const descriptions=[
+ 'C1: <strong>lw</strong> comienza en IF. Se busca la instrucción.',
+ 'C2: <strong>lw</strong> entra a ID; <strong>and</strong> entra a IF.',
+ 'C3: <strong>hazard detectado</strong>. lw está en EX y and está en ID. AND necesita $2, pero LW todavía no lo cargó de memoria. OR está en IF.',
+ 'C4: <strong>¡CONGELAMIENTO!</strong> AND permanece en ID y OR permanece en IF. LW continúa hacia MEM para leer $2. El avance de AND a EX se cancela y se introduce <strong>NOP</strong> en EX.',
+ 'C5: <strong>se reanuda</strong>. AND llega a EX y recibe $2 mediante forwarding desde MEM/WB. LW llega a WB; OR entra en ID y ADD entra en IF.',
+ 'C6: AND está en MEM, OR en EX y ADD en ID. La burbuja avanza a WB sin escribir nada.',
+ 'C7: AND está en WB, OR en MEM y ADD en EX. ADD puede usar forwarding del resultado de AND.',
+ 'C8: OR alcanza WB y ADD está en MEM.',
+ 'C9: ADD alcanza WB. El pipeline termina; la burbuja añadió un ciclo.'
+];
+let cycle=1, interval=null, replayTimer=null, ghostTimers=[];
+const byId=id=>document.getElementById(id);
+function cleanGhost(){ghostTimers.forEach(clearTimeout);ghostTimers=[];const g=byId('ghost');g.className='token ghost';g.style.setProperty('--pos',1);g.querySelector('code').textContent='and →';g.querySelector('small').textContent='avance cancelado';}
+function draw(next, animateGhost=false){
+ cycle=Math.max(1,Math.min(9,next));
+ cleanGhost();
+ for(const [name,seq] of Object.entries(timelines)){
+  const node=byId(name), stage=seq[cycle-1], present=stage!==null;
+  if(present)node.style.setProperty('--pos',STAGES.indexOf(stage));
+  node.classList.toggle('hidden',!present || (name==='nop'&&animateGhost));
+  node.classList.toggle('frozen',cycle===4 && ['and','or'].includes(name));
+ }
+ for(const st of document.querySelectorAll('.stage')){
+  st.classList.toggle('stall',cycle===4&&['IF','ID'].includes(st.dataset.stage));
+  st.classList.toggle('written',cycle===4&&st.dataset.stage==='EX');
+ }
+ if(animateGhost){
+  const g=byId('ghost');g.classList.add('active');
+  ghostTimers.push(setTimeout(()=>g.classList.add('moved'),45));
+  ghostTimers.push(setTimeout(()=>{g.classList.add('morphed');g.querySelector('code').textContent='NOP';g.querySelector('small').textContent='burbuja';},420));
+  ghostTimers.push(setTimeout(()=>{byId('nop').classList.remove('hidden');g.classList.remove('active');},820));
+  ghostTimers.push(setTimeout(cleanGhost,1150));
+ }
+ byId('cycleLabel').textContent=`Ciclo ${cycle} / 9`;
+ byId('range').value=cycle;
+ byId('prev').disabled=cycle===1;byId('next').disabled=cycle===9;
+ const msg=byId('message');msg.innerHTML=descriptions[cycle-1];msg.classList.toggle('warning',cycle===3||cycle===4);
+ for(const [id,label,active,type] of [
+  ['signalPC','Congelado',cycle===4,'stop'],
+  ['signalIFID','Congelado',cycle===4,'stop'],
+  ['signalIDEX','NOP inyectada',cycle===4,'bubble']]){
+  const el=byId(id);el.querySelector('em').textContent=active?label:(id==='signalIDEX'?'Normal':'Avanza');el.className='signal'+(active?' '+type:'');
+ }
+}
+function pause(){clearInterval(interval);interval=null;byId('play').textContent='▶ Reproducir';}
+function setStep(n,autoplay=false){
+ if(!autoplay)pause();
+ if(replayTimer){clearTimeout(replayTimer);replayTimer=null;}
+ draw(n,cycle===3&&n===4);
+ if(cycle===9)pause();
+}
+function nextStep(n){setStep(cycle+n);}
+function replay(){
+ pause();clearTimeout(replayTimer);draw(3);
+ replayTimer=setTimeout(()=>{replayTimer=null;draw(4,true);},850);
+}
+byId('prev').addEventListener('click',()=>nextStep(-1));
+byId('next').addEventListener('click',()=>nextStep(1));
+byId('range').addEventListener('input',e=>setStep(Number(e.target.value)));
+byId('replay').addEventListener('click',replay);
+byId('play').addEventListener('click',()=>{
+ if(interval){pause();return;}
+ if(cycle===9)draw(1);
+ byId('play').textContent='⏸ Pausar';
+ interval=setInterval(()=>setStep(cycle+1,true),1650);
+});
+document.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)&&!['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)){
+  e.preventDefault();nextStep(e.key==='ArrowRight'?1:-1);
+ }
+});
+draw(1);
+</script>
+</body>
+</html>

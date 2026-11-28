@@ -38,12 +38,22 @@ Lecture examples are in [`c-programming/lecture-examples/`](c-programming/lectur
 | File | Content |
 |---|---|
 | [guia_didactica_C.pdf](c-programming/theory/guia_didactica_C.pdf) | Course guide and overview |
+| [0-Introduccion_v2.pdf](c-programming/theory/0-Introduccion_v2.pdf) | Introduction |
 | [proceso de compilación.pdf](c-programming/theory/proceso%20de%20compilación.pdf) | Compilation process |
+| [2-tipos_operadores_y_expresiones_v2.pdf](c-programming/theory/2-tipos_operadores_y_expresiones_v2.pdf) | Types, operators and expressions |
+| [3-Control_de_flujo_v2.pdf](c-programming/theory/3-Control_de_flujo_v2.pdf) | Control flow |
 | [4-Funciones_y_estructura_de_un_programa_v2.pdf](c-programming/theory/4-Funciones_y_estructura_de_un_programa_v2.pdf) | Functions and program structure |
 | [5-Punteros y matrices.pdf](c-programming/theory/5-Punteros%20y%20matrices.pdf) | Pointers and arrays |
+| [6-Estructuras.pdf](c-programming/theory/6-Estructuras.pdf) | Structs |
+| [Operadores de bit.pdf](c-programming/theory/Operadores%20de%20bit.pdf) | Bitwise operators |
 | [Memoria Dinámica.pdf](c-programming/theory/Memoria%20Dinámica.pdf) | Dynamic memory |
 | [recursion.pdf](c-programming/theory/recursion.pdf) | Recursion |
 | [7-entrada y salida.pdf](c-programming/theory/7-entrada%20y%20salida.pdf) | Input and output |
+| [Semana1.pdf](c-programming/theory/Semana1.pdf) · [Semana_2.pdf](c-programming/theory/Semana_2.pdf) · [Semana_4.pdf](c-programming/theory/Semana_4.pdf) | Weekly lecture slides |
+
+Additional exercises: [Pointers](c-programming/exercises/punteros/) (5 handouts) · [Dictionary](c-programming/exercises/diccionario/).
+
+Exams and quizzes (statements only, no solutions): [`c-programming/exams/`](c-programming/exams/).
 
 Build any exercise with:
 ```sh
@@ -76,6 +86,8 @@ Plant files: [`control-systems-lab/plant/`](control-systems-lab/plant/) — MATL
 
 Run `generarPlanta.m` with the Control System Toolbox to regenerate the plant model.
 
+[`control-systems-lab/resources/`](control-systems-lab/resources/) contains the SerialPlot PSoC component library used in Lab 1.
+
 **Theory slides, notes and scripts** ([`control-systems-lab/theory/`](control-systems-lab/theory/)):
 
 | File | Content |
@@ -96,6 +108,8 @@ Run `generarPlanta.m` with the Control System Toolbox to regenerate the plant mo
 | [history.pdf](control-systems-lab/theory/history.pdf) | Control history supplement |
 | [Tesis.pdf](control-systems-lab/theory/Tesis.pdf) | Reference thesis |
 | [refi.m](control-systems-lab/theory/refi.m) · [l_raices.m](control-systems-lab/theory/l_raices.m) · [Int_espacio_est.m](control-systems-lab/theory/Int_espacio_est.m) · [Ogata_4_9.m](control-systems-lab/theory/Ogata_4_9.m) · [Ogata_4_12.m](control-systems-lab/theory/Ogata_4_12.m) | MATLAB scripts |
+| [cajaGris.m](control-systems-lab/theory/cajaGris.m) | Grey-box identification script |
+| [DCMotor_TF_Identification.mlx](control-systems-lab/theory/DCMotor_TF_Identification.mlx) | DC motor transfer function identification (MATLAB Live Script) |
 
 ---
 
@@ -120,9 +134,23 @@ Open the HTML animations in any browser — no build step needed.
 |---|---|
 | [arqui.pdf](computer-architecture/theory/arqui.pdf) | Course notes |
 | [00-introducción.pdf](computer-architecture/theory/00-introducción.pdf) | Introduction |
+| [01-diseño lógico digital.pptx](computer-architecture/theory/01-dise%C3%B1o%20l%C3%B3gico%20digital.pptx) | Digital logic design |
+| [chap1.pdf](computer-architecture/theory/chap1.pdf) | Chapter 1 |
 | [Chapter_02_instruction.pdf](computer-architecture/theory/Chapter_02_instruction.pdf) | Instruction set |
+| [Chapter_03_arithmetic.pdf](computer-architecture/theory/Chapter_03_arithmetic.pdf) | Arithmetic |
 | [Chapter_04_the_processor.pdf](computer-architecture/theory/Chapter_04_the_processor.pdf) | The processor |
 | [Chapter_05_memory.pdf](computer-architecture/theory/Chapter_05_memory.pdf) | Memory hierarchy |
+
+**Exercises** ([`computer-architecture/exercises/`](computer-architecture/exercises/)):
+
+| File | Content |
+|---|---|
+| [ejercicios_kmap_alumnos.pdf](computer-architecture/exercises/ejercicios_kmap_alumnos.pdf) | Karnaugh map exercises |
+| [Ejercicio de Segmentación encauzada 2.pdf](computer-architecture/exercises/Ejercicio%20de%20Segmentación%20encauzada%202.pdf) | Pipeline exercise set 2 |
+| [mips green card.pdf](computer-architecture/exercises/mips%20green%20card.pdf) | MIPS quick reference |
+| [mips_branch_hazards_animado.html](computer-architecture/exercises/mips_branch_hazards_animado.html) · [pipeline_mips_congelamiento.html](computer-architecture/exercises/pipeline_mips_congelamiento.html) | Pipeline animations (Spanish) |
+
+Exams (statements only): [`computer-architecture/exams/`](computer-architecture/exams/).
 
 ---
 
@@ -168,12 +196,22 @@ Ejemplos de clase en [`c-programming/lecture-examples/`](c-programming/lecture-e
 | Archivo | Contenido |
 |---|---|
 | [guia_didactica_C.pdf](c-programming/theory/guia_didactica_C.pdf) | Guía didáctica del curso |
+| [0-Introduccion_v2.pdf](c-programming/theory/0-Introduccion_v2.pdf) | Introducción |
 | [proceso de compilación.pdf](c-programming/theory/proceso%20de%20compilación.pdf) | Proceso de compilación |
+| [2-tipos_operadores_y_expresiones_v2.pdf](c-programming/theory/2-tipos_operadores_y_expresiones_v2.pdf) | Tipos, operadores y expresiones |
+| [3-Control_de_flujo_v2.pdf](c-programming/theory/3-Control_de_flujo_v2.pdf) | Control de flujo |
 | [4-Funciones_y_estructura_de_un_programa_v2.pdf](c-programming/theory/4-Funciones_y_estructura_de_un_programa_v2.pdf) | Funciones y estructura de un programa |
 | [5-Punteros y matrices.pdf](c-programming/theory/5-Punteros%20y%20matrices.pdf) | Punteros y matrices |
+| [6-Estructuras.pdf](c-programming/theory/6-Estructuras.pdf) | Estructuras |
+| [Operadores de bit.pdf](c-programming/theory/Operadores%20de%20bit.pdf) | Operadores de bits |
 | [Memoria Dinámica.pdf](c-programming/theory/Memoria%20Dinámica.pdf) | Memoria dinámica |
 | [recursion.pdf](c-programming/theory/recursion.pdf) | Recursión |
 | [7-entrada y salida.pdf](c-programming/theory/7-entrada%20y%20salida.pdf) | Entrada y salida |
+| [Semana1.pdf](c-programming/theory/Semana1.pdf) · [Semana_2.pdf](c-programming/theory/Semana_2.pdf) · [Semana_4.pdf](c-programming/theory/Semana_4.pdf) | Diapositivas semanales |
+
+Ejercicios adicionales: [Punteros](c-programming/exercises/punteros/) (5 guías) · [Diccionario](c-programming/exercises/diccionario/).
+
+Exámenes y talleres (enunciados, sin soluciones): [`c-programming/exams/`](c-programming/exams/).
 
 Compilar cualquier ejercicio con:
 ```sh
@@ -206,6 +244,8 @@ Archivos de la planta: [`control-systems-lab/plant/`](control-systems-lab/plant/
 
 Ejecutar `generarPlanta.m` con el Control System Toolbox para regenerar el modelo.
 
+[`control-systems-lab/resources/`](control-systems-lab/resources/) contiene la biblioteca PSoC SerialPlot utilizada en el Lab 1.
+
 **Teoría, diapositivas y scripts** ([`control-systems-lab/theory/`](control-systems-lab/theory/)):
 
 | Archivo | Contenido |
@@ -226,6 +266,8 @@ Ejecutar `generarPlanta.m` con el Control System Toolbox para regenerar el model
 | [history.pdf](control-systems-lab/theory/history.pdf) | Complemento histórico |
 | [Tesis.pdf](control-systems-lab/theory/Tesis.pdf) | Tesis de referencia |
 | [refi.m](control-systems-lab/theory/refi.m) · [l_raices.m](control-systems-lab/theory/l_raices.m) · [Int_espacio_est.m](control-systems-lab/theory/Int_espacio_est.m) · [Ogata_4_9.m](control-systems-lab/theory/Ogata_4_9.m) · [Ogata_4_12.m](control-systems-lab/theory/Ogata_4_12.m) | Scripts MATLAB |
+| [cajaGris.m](control-systems-lab/theory/cajaGris.m) | Script de identificación caja gris |
+| [DCMotor_TF_Identification.mlx](control-systems-lab/theory/DCMotor_TF_Identification.mlx) | Identificación de función de transferencia de motor DC (MATLAB Live Script) |
 
 ---
 
@@ -250,9 +292,23 @@ Las animaciones HTML se abren directamente en cualquier navegador.
 |---|---|
 | [arqui.pdf](computer-architecture/theory/arqui.pdf) | Apuntes del curso |
 | [00-introducción.pdf](computer-architecture/theory/00-introducción.pdf) | Introducción |
+| [01-diseño lógico digital.pptx](computer-architecture/theory/01-dise%C3%B1o%20l%C3%B3gico%20digital.pptx) | Diseño lógico digital |
+| [chap1.pdf](computer-architecture/theory/chap1.pdf) | Capítulo 1 |
 | [Chapter_02_instruction.pdf](computer-architecture/theory/Chapter_02_instruction.pdf) | Conjunto de instrucciones |
+| [Chapter_03_arithmetic.pdf](computer-architecture/theory/Chapter_03_arithmetic.pdf) | Aritmética |
 | [Chapter_04_the_processor.pdf](computer-architecture/theory/Chapter_04_the_processor.pdf) | El procesador |
 | [Chapter_05_memory.pdf](computer-architecture/theory/Chapter_05_memory.pdf) | Jerarquía de memoria |
+
+**Ejercicios** ([`computer-architecture/exercises/`](computer-architecture/exercises/)):
+
+| Archivo | Contenido |
+|---|---|
+| [ejercicios_kmap_alumnos.pdf](computer-architecture/exercises/ejercicios_kmap_alumnos.pdf) | Ejercicios de mapas de Karnaugh |
+| [Ejercicio de Segmentación encauzada 2.pdf](computer-architecture/exercises/Ejercicio%20de%20Segmentación%20encauzada%202.pdf) | Ejercicios de pipeline — serie 2 |
+| [mips green card.pdf](computer-architecture/exercises/mips%20green%20card.pdf) | Referencia rápida MIPS |
+| [mips_branch_hazards_animado.html](computer-architecture/exercises/mips_branch_hazards_animado.html) · [pipeline_mips_congelamiento.html](computer-architecture/exercises/pipeline_mips_congelamiento.html) | Animaciones de pipeline (en castellano) |
+
+Exámenes (enunciados): [`computer-architecture/exams/`](computer-architecture/exams/).
 
 ---
 
